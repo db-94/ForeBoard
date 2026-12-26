@@ -1,0 +1,56 @@
+# ForeBoard spec (draft)
+
+A public app for golf groups to plan rounds and track scores.
+
+## Platforms
+Android, iOS and web.
+
+## Core flow
+1. Create a group and invite members. Groups are invite only.
+2. Suggest courses and dates; members vote.
+3. Play the round and enter scores hole by hole.
+4. Roll rounds up into a set with a leaderboard and history.
+
+## Scoring
+- First: stroke play and Stableford.
+- Next: best ball in pairs. Everyone plays each hole; the team takes the better of the two scores.
+- Later: other formats (match play, skins, scramble and others).
+- Handicaps: supported but optional for each player and set (see below).
+- Players don't need an account to be scored.
+- Entry: each player enters their own, or one scorekeeper enters for the group.
+- How a set is won: the set creator decides, or the group votes.
+
+## Handicaps
+- Ships with stroke play and Stableford, so both work gross or net.
+- A player (with or without an account) can have a handicap index, typed in by hand.
+- Course handicap = index x (slope / 113) + (course rating - par), rounded. This is the World Handicap System formula for 18 holes.
+- Strokes are given hole by hole using each hole's stroke index.
+- Keep the handicap used with each round, so later changes don't alter old results.
+
+## Courses
+Course and date selection: suggestions and voting. Course details are entered by users: par and stroke index per hole, plus course rating and slope per tee for net scoring.
+
+## Offline
+Scores can be entered without signal and sync later.
+
+## Live leaderboard
+- iOS: Live Activity.
+- Android: ongoing notification / live update.
+- Web: in-page leaderboard.
+
+## Later, not core
+- Watch app for quick score input.
+- Calculating a player's handicap index from their score history.
+- Course database lookup.
+
+## Proposed tech (not final)
+- React Native with Expo, TypeScript.
+- Supabase (Postgres, auth, realtime).
+- Local on-device storage with a sync queue for offline entry.
+- Live Activity: expo-widgets (needs a development build, not Expo Go).
+- Watch app: native code (SwiftUI for Apple Watch, Kotlin for Wear OS).
+
+## Open questions
+- If two people edit the same score, which wins?
+- Sign-in methods?
+- Best ball: stroke, Stableford or both?
