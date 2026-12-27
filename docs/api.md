@@ -21,4 +21,7 @@ it can create offline and safely resend.
 - Scores go up in batches of up to 200. The latest `recordedAt` wins for each hole.
 - Deleting an account: call `DELETE /me`, then delete the Cognito user from the app.
 - Rounds in a set share a format and use of handicaps.
-- Set totals: more rounds counted ranks first, then score.
+- Set scoring rules: `total_strokes` (fewest strokes, net if the set uses handicaps), `total` (score
+  to par, or Stableford points), `place_points` (N ranked players: first gets N, last 1, ties split),
+  `best_n`.
+- Totals rank more rounds counted first. Strokes and best N count finished rounds only.

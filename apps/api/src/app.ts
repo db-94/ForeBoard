@@ -1,3 +1,4 @@
+import { SCORING_RULES } from '@foreboard/shared';
 import type { APIGatewayProxyEventV2WithJWTAuthorizer, APIGatewayProxyStructuredResultV2 } from 'aws-lambda';
 import { z } from 'zod';
 
@@ -17,7 +18,7 @@ const handicapIndex = z.number().min(-10).max(54).multipleOf(0.1).nullable();
 const profile = z.object({ displayName: text(50).optional(), handicapIndex: handicapIndex.optional() });
 
 const rule = z.object({
-  scoringRule: z.enum(['total', 'points_per_day', 'best_n']),
+  scoringRule: z.enum(SCORING_RULES),
   bestN: int(1, 50).optional(),
 });
 const bestNMatches = (r: { scoringRule?: string; bestN?: number }) => (r.scoringRule === 'best_n') === (r.bestN !== undefined);

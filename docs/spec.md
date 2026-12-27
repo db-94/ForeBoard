@@ -18,7 +18,8 @@ Android, iOS and web.
 - Handicaps: supported but optional for each player and set (see below).
 - Players don't need an account to be scored.
 - Entry: each player enters their own, or one scorekeeper enters for the group.
-- How a set is won: a scoring rule (total, points per day, or best N rounds), picked by the set
+- How a set is won: a scoring rule (cumulative strokes, cumulative score, points by place in each round, or
+  best N rounds), picked by the set
   creator or by group vote.
 
 ## Handicaps
@@ -62,7 +63,6 @@ Scores can be entered without signal and sync later.
 - Watch app: native code (SwiftUI for Apple Watch, Kotlin for Wear OS).
 
 ## Open questions
-- How does the points per day rule award points?
 - If two people edit the same score, which wins?
 - Sign-in methods?
 - How does the live leaderboard get updates and push to Live Activities?

@@ -1,5 +1,10 @@
 export type Format = 'stroke' | 'stableford';
-export type ScoringRule = 'total' | 'points_per_day' | 'best_n';
+/**
+ * How a set is won: fewest cumulative strokes, best cumulative score (to par, or Stableford points),
+ * points for where you place in each round, or the best N round scores.
+ */
+export const SCORING_RULES = ['total_strokes', 'total', 'place_points', 'best_n'] as const;
+export type ScoringRule = (typeof SCORING_RULES)[number];
 
 export interface Hole {
   number: number;
@@ -97,4 +102,17 @@ export function rank<T>(entries: T[], keys: (entry: T) => number[] | null) {
     }),
     ...entries.filter((e) => keys(e) === null).map((entry) => ({ ...entry, position: null as number | null })),
   ];
+}
+
+/**
+ * Points for one round: with N ranked players, first gets N and last gets 1. Tied players split
+ * the points for the places they cover. Unranked players get none.
+ */
+export function placePoints(positions: (number | null)[]) {
+  const ranked = positions.filter((p) => p !== null);
+  return positions.map((position) => {
+    if (position === null) return 0;
+    const tied = ranked.filter((p) => p === position).length;
+    return ranked.length - position + 1 - (tied - 1) / 2;
+  });
 }

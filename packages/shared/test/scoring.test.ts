@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { bestBall, courseHandicap, holeResults, rank, strokesReceived, total, type Hole } from '../src';
+import { bestBall, courseHandicap, holeResults, placePoints, rank, strokesReceived, total, type Hole } from '../src';
 
 const holes: Hole[] = Array.from({ length: 18 }, (_, i) => ({ number: i + 1, par: 4, strokeIndex: i + 1 }));
 const sum = (map: Map<number, number>) => [...map.values()].reduce((a, b) => a + b, 0);
@@ -33,4 +33,8 @@ test('best ball takes the better score on each hole', () => {
 test('ties share a position and unranked entries come last', () => {
   const ranked = rank([{ v: 1 }, { v: null }, { v: 3 }, { v: 3 }], (e) => (e.v === null ? null : [e.v]));
   assert.deepEqual(ranked.map((e) => e.position), [1, 1, 3, null]);
+});
+
+test('place points are split between tied players', () => {
+  assert.deepEqual(placePoints([1, 2, 2, 4, null]), [4, 2.5, 2.5, 1, 0]);
 });

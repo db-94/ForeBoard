@@ -81,7 +81,7 @@ CREATE TABLE round_sets (
   name             text NOT NULL,
   created_by       uuid NOT NULL REFERENCES users (id),
   decided_by       text NOT NULL CHECK (decided_by IN ('creator', 'vote')),
-  scoring_rule     text CHECK (scoring_rule IN ('total', 'points_per_day', 'best_n')),
+  scoring_rule     text CHECK (scoring_rule IN ('total_strokes', 'total', 'place_points', 'best_n')),
   best_n           smallint CHECK (best_n > 0),
   CHECK ((scoring_rule IS NOT DISTINCT FROM 'best_n') = (best_n IS NOT NULL))
 );
@@ -90,7 +90,7 @@ CREATE TABLE round_sets (
 CREATE TABLE set_rule_votes (
   set_id          uuid NOT NULL REFERENCES round_sets (id),
   voter_player_id uuid NOT NULL REFERENCES players (id),
-  scoring_rule    text NOT NULL CHECK (scoring_rule IN ('total', 'points_per_day', 'best_n')),
+  scoring_rule    text NOT NULL CHECK (scoring_rule IN ('total_strokes', 'total', 'place_points', 'best_n')),
   best_n          smallint CHECK (best_n > 0),
   CHECK ((scoring_rule = 'best_n') = (best_n IS NOT NULL)),
   PRIMARY KEY (set_id, voter_player_id)

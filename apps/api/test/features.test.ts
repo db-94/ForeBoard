@@ -158,3 +158,25 @@ test('deleting an account removes the personal details', async () => {
   const { rows } = await pg.query('SELECT 1 FROM users WHERE cognito_sub = $1', [c.friend]);
   assert.equal(rows.length, 0);
 });
+
+for (const [scoringRule, key, expected] of [
+  ['total_strokes', 'strokes', [['Owner', 90], ['Friend', 99]]],
+  ['total', 'toPar', [['Owner', 18], ['Friend', 27]]],
+  ['place_points', 'placePoints', [['Friend', 3], ['Owner', 3]]],
+] as const) {
+  test(`a set can be decided by ${scoringRule}`, async () => {
+    const c = await club();
+    const setId = randomUUID();
+    await c.at(c.owner, 'POST', '/sets', { id: setId, name: 'Trip', decidedBy: 'creator', scoringRule });
+    const players = [{ playerId: c.ids.owner }, { playerId: c.ids.friend }];
+    // Owner wins day one by a lot; Friend wins day two by a little.
+    for (const [owner, friend] of [[4, 6], [6, 5]]) {
+      const { id } = await c.round(players, { setId });
+      await c.score(c.owner, id, c.ids.owner, nine(owner));
+      await c.score(c.owner, id, c.ids.friend, nine(friend));
+    }
+    const board = (await c.at(c.owner, 'GET', '/sets/{setId}/leaderboard', undefined, { setId })).body;
+    const actual = board.players.map((p: Record<string, unknown>) => [p.displayName, p[key]]);
+    assert.deepEqual(actual, expected);
+  });
+}
