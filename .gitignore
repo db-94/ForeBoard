@@ -43,3 +43,7 @@ example
 # generated native folders
 apps/mobile/ios/
 apps/mobile/android/
+
+# CDK
+cdk.out/
+cdk.context.json.bak

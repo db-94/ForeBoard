@@ -10,6 +10,8 @@
     "web": "npm run web -w @foreboard/mobile",
     "ios": "npm run ios -w @foreboard/mobile",
     "android": "npm run android -w @foreboard/mobile",
-    "typecheck": "npm exec -w @foreboard/mobile -- tsc --noEmit"
+    "typecheck": "npm run typecheck -w @foreboard/mobile && npm run typecheck -w @foreboard/api",
+    "test": "npm test -w @foreboard/api",
+    "synth": "npm run synth -w @foreboard/api"
   }
 }

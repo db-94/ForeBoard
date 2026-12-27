@@ -4,7 +4,11 @@ A public app (Android, iOS, web) for invite-only golf groups to plan rounds and 
 The spec is in `docs/spec.md`. Read it before designing or building a feature.
 
 ## Status
-Expo starter app only (SDK 58, expo-router). No ForeBoard features or API code yet.
+Expo starter app (SDK 58, expo-router) and an API scaffold (`GET /health`, `GET /me`).
+No ForeBoard features yet. Nothing has been deployed.
+
+Stack: TypeScript, Lambda + API Gateway (HTTP API), Cognito, Aurora DSQL, AWS CDK
+(`apps/api/infra`). DSQL has no triggers, PL/pgSQL or extensions.
 
 ## Layout (npm workspaces)
 - `apps/mobile`: Expo app for iOS, Android and web
@@ -14,11 +18,11 @@ Expo starter app only (SDK 58, expo-router). No ForeBoard features or API code y
 ## Commands
 - `npm install`
 - `npm run web`, `npm run ios`, `npm run android`
+- `npm test` (API tests)
+- `npm run synth` (build the CloudFormation template; deploys nothing)
 - `npm run typecheck` (`apps/mobile/expo-env.d.ts` is created by the first `expo start`)
 
 Run these from the repo root.
-
-There are no tests yet.
 
 ## Design rules
 - Score entry must work offline and sync later.
