@@ -18,7 +18,8 @@ Android, iOS and web.
 - Handicaps: supported but optional for each player and set (see below).
 - Players don't need an account to be scored.
 - Entry: each player enters their own, or one scorekeeper enters for the group.
-- How a set is won: the set creator decides, or the group votes.
+- How a set is won: a scoring rule (total, points per day, or best N rounds), picked by the set
+  creator or by group vote.
 
 ## Handicaps
 - Ships with stroke play and Stableford, so both work gross or net.
@@ -28,7 +29,14 @@ Android, iOS and web.
 - Keep the handicap used with each round, so later changes don't alter old results.
 
 ## Courses
-Course and date selection: suggestions and voting. Course details are entered by users: par and stroke index per hole, plus course rating and slope per tee for net scoring.
+Course and date selection: suggestions and voting. Course details come from a data provider or are entered by users: par and stroke index per hole, plus course rating and slope per tee for net scoring.
+
+Scorecards should show yardage. Candidate data source: GolfCourseAPI, with manual entry as a
+fallback.
+
+## Leaving
+When someone leaves, rounds they played alone are erased. Scores from shared rounds stay under a
+random name. (Account deletion does this in every group.)
 
 ## Offline
 Scores can be entered without signal and sync later.
@@ -41,7 +49,6 @@ Scores can be entered without signal and sync later.
 ## Later, not core
 - Watch app for quick score input.
 - Calculating a player's handicap index from their score history.
-- Course database lookup.
 
 ## Tech
 - React Native with Expo, TypeScript.
@@ -56,6 +63,6 @@ Scores can be entered without signal and sync later.
 ## Open questions
 - If two people edit the same score, which wins?
 - Sign-in methods?
-- Database schema and migrations.
+- How are database migrations run? (Draft schema: apps/api/db/schema.sql.)
 - How does the live leaderboard get updates and push to Live Activities?
 - Best ball: stroke, Stableford or both?

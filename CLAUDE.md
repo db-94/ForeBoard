@@ -8,7 +8,8 @@ Expo starter app (SDK 58, expo-router) and an API scaffold (`GET /health`, `GET 
 No ForeBoard features yet. Nothing has been deployed.
 
 Stack: TypeScript, Lambda + API Gateway (HTTP API), Cognito, Aurora DSQL, AWS CDK
-(`apps/api/infra`). DSQL has no triggers, PL/pgSQL or extensions.
+(`apps/api/infra`). DSQL has no triggers, PL/pgSQL, extensions or custom types, and allows one DDL statement
+per transaction. The draft schema is `apps/api/db/schema.sql`.
 
 ## Layout (npm workspaces)
 - `apps/mobile`: Expo app for iOS, Android and web
