@@ -43,9 +43,12 @@ Scores can be entered without signal and sync later.
 - Calculating a player's handicap index from their score history.
 - Course database lookup.
 
-## Proposed tech (not final)
+## Tech
 - React Native with Expo, TypeScript.
-- Supabase (Postgres, auth, realtime).
+- Our own API on AWS Lambda behind API Gateway (decided).
+- One repo: apps/mobile, apps/api, packages/shared.
+- API in TypeScript, sign-in with Amazon Cognito, deployed with AWS CDK (decided).
+- Database: Aurora DSQL (decided, chosen for low cost). No triggers, PL/pgSQL or extensions.
 - Local on-device storage with a sync queue for offline entry.
 - Live Activity: expo-widgets (needs a development build, not Expo Go).
 - Watch app: native code (SwiftUI for Apple Watch, Kotlin for Wear OS).
@@ -53,4 +56,6 @@ Scores can be entered without signal and sync later.
 ## Open questions
 - If two people edit the same score, which wins?
 - Sign-in methods?
+- Database schema and migrations.
+- How does the live leaderboard get updates and push to Live Activities?
 - Best ball: stroke, Stableford or both?

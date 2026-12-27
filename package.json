@@ -1,0 +1,15 @@
+{
+  "name": "foreboard",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "start": "npm run start -w @foreboard/mobile",
+    "web": "npm run web -w @foreboard/mobile",
+    "ios": "npm run ios -w @foreboard/mobile",
+    "android": "npm run android -w @foreboard/mobile",
+    "typecheck": "npm exec -w @foreboard/mobile -- tsc --noEmit"
+  }
+}

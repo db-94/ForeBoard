@@ -1,0 +1,6 @@
+{
+  "name": "@foreboard/shared",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Scoring, handicap logic and shared types"
+}
