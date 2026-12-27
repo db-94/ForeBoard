@@ -47,3 +47,5 @@ apps/mobile/android/
 # CDK
 cdk.out/
 cdk.context.json.bak
+
+apps/api/outputs.json

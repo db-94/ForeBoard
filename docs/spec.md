@@ -55,6 +55,7 @@ Scores can be entered without signal and sync later.
 - Our own API on AWS Lambda behind API Gateway (decided).
 - One repo: apps/mobile, apps/api, packages/shared.
 - API in TypeScript, sign-in with Amazon Cognito, deployed with AWS CDK (decided).
+- Stages gamma and production, us-west-2 at launch. A push to main deploys (docs/deploy.md).
 - Database: Aurora DSQL (decided, chosen for low cost). No triggers, PL/pgSQL or extensions.
 - Local on-device storage with a sync queue for offline entry.
 - Live Activity: expo-widgets (needs a development build, not Expo Go).
@@ -63,6 +64,5 @@ Scores can be entered without signal and sync later.
 ## Open questions
 - If two people edit the same score, which wins?
 - Sign-in methods?
-- How are database migrations run? (Draft schema: apps/api/db/schema.sql.)
 - How does the live leaderboard get updates and push to Live Activities?
 - Best ball: stroke, Stableford or both?

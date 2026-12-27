@@ -11,11 +11,20 @@ import { Runtime } from 'aws-cdk-lib/aws-lambda';
 import { NodejsFunction } from 'aws-cdk-lib/aws-lambda-nodejs';
 import type { Construct } from 'constructs';
 
+export const STAGES = ['gamma', 'prod'] as const;
+
+export interface ApiStackProps extends StackProps {
+  stage: (typeof STAGES)[number];
+}
+
 export class ApiStack extends Stack {
-  constructor(scope: Construct, id: string, props?: StackProps) {
+  constructor(scope: Construct, id: string, props: ApiStackProps) {
     super(scope, id, props);
 
-    const database = new CfnCluster(this, 'Database', { deletionProtectionEnabled: true });
+    const database = new CfnCluster(this, 'Database', {
+      deletionProtectionEnabled: true,
+      tags: [{ key: 'foreboard-stage', value: props.stage }], // the deploy role is limited by this
+    });
     database.applyRemovalPolicy(RemovalPolicy.RETAIN);
 
     const users = new UserPool(this, 'Users', {
@@ -32,7 +41,7 @@ export class ApiStack extends Stack {
       timeout: Duration.seconds(10),
       environment: {
         DSQL_ENDPOINT: `${database.attrIdentifier}.dsql.${this.region}.on.aws`,
-        DB_USER: 'foreboard_api', // created by scripts/db-setup.ts
+        DB_USER: 'foreboard_api', // created by scripts/migrate.ts
       },
       // Bundle the AWS SDK too, rather than rely on the runtime having the DSQL signer.
       bundling: { externalModules: ['pg-native'] },
@@ -43,12 +52,15 @@ export class ApiStack extends Stack {
     const integration = new HttpLambdaIntegration('ApiIntegration', fn);
 
     const api = new HttpApi(this, 'HttpApi', {
-      // Local web dev only. Add the hosted web app's address when there is one.
-      corsPreflight: {
-        allowOrigins: ['http://localhost:8081', 'http://localhost:8090'],
-        allowMethods: [CorsHttpMethod.ANY],
-        allowHeaders: ['authorization', 'content-type'],
-      },
+      // Local web dev against gamma only. Add each stage's hosted web address when there is one.
+      corsPreflight:
+        props.stage === 'gamma'
+          ? {
+              allowOrigins: ['http://localhost:8081', 'http://localhost:8090'],
+              allowMethods: [CorsHttpMethod.ANY],
+              allowHeaders: ['authorization', 'content-type'],
+            }
+          : undefined,
     });
     api.addRoutes({ path: '/health', methods: [HttpMethod.GET], integration });
     const authorizer = new HttpUserPoolAuthorizer('Authorizer', users, { userPoolClients: [client] });

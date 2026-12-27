@@ -4,8 +4,9 @@ import { before, test } from 'node:test';
 
 import { PGlite } from '@electric-sql/pglite';
 
-import { schemaStatements } from '../db/statements';
+import { migrate } from '../db/migrate';
 import { createHandler } from '../src/app';
+import type { Query } from '../src/db';
 
 // An in-process Postgres stands in for DSQL. It has no INDEX ASYNC.
 const pg = new PGlite();
@@ -14,8 +15,24 @@ const handler = createHandler({
     pg.transaction((tx) => work(async (sql, params) => (await tx.query(sql, params)).rows as never)),
 });
 
+const applied: string[] = [];
+const autocommit: Query = async (sql, params) =>
+  (await pg.query(sql.replace('INDEX ASYNC', 'INDEX'), params)).rows as never;
+
 before(async () => {
-  for (const statement of schemaStatements()) await pg.query(statement.replace('INDEX ASYNC', 'INDEX'));
+  await pg.query('CREATE ROLE foreboard_api');
+  await migrate(autocommit, (message) => applied.push(message));
+});
+
+test('migrations run once, and can resume after stopping partway', async () => {
+  assert.ok(applied.length > 0);
+  const again: string[] = [];
+  await migrate(autocommit, (message) => again.push(message));
+  assert.equal(again.length, 0);
+  // As if the run had stopped after creating a table but before recording it.
+  await pg.query('DELETE FROM schema_migrations WHERE step = 0');
+  await migrate(autocommit, (message) => again.push(message));
+  assert.equal(again.length, 1);
 });
 
 async function call(routeKey: string, sub: string, body?: unknown, pathParameters?: Record<string, string>) {
