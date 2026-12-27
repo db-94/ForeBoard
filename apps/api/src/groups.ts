@@ -1,5 +1,6 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 
+import { ensureUser, findMember, requireAdmin, requireMember, retryOnDuplicate } from './access';
 import type { Db, Query } from './db';
 import { ApiError } from './errors';
 
@@ -49,11 +50,13 @@ export function getGroup(db: Db, sub: string, groupId: string) {
       'SELECT id, name FROM golf_groups WHERE id = $1',
       [groupId],
     );
-    const players = await query<{ id: string; displayName: string; role: string; isGuest: boolean }>(
-      `SELECT id, display_name AS "displayName", role, user_id IS NULL AS "isGuest"
-         FROM players
-        WHERE group_id = $1 AND removed_at IS NULL
-        ORDER BY display_name`,
+    const players = await query<{ id: string; displayName: string; role: string; isGuest: boolean; handicapIndex: number | null }>(
+      `SELECT p.id, p.display_name AS "displayName", p.role, p.user_id IS NULL AS "isGuest",
+              COALESCE(u.handicap_index, p.handicap_index)::float AS "handicapIndex"
+         FROM players p
+         LEFT JOIN users u ON u.id = p.user_id
+        WHERE p.group_id = $1 AND p.removed_at IS NULL
+        ORDER BY p.display_name`,
       [groupId],
     );
     return { ...group, players: players.map((p) => ({ ...p, isYou: p.id === me.playerId })) };
@@ -105,48 +108,6 @@ export function acceptInvite(db: Db, sub: string, input: { token: string; displa
 }
 
 const hash = (token: string) => createHash('sha256').update(token).digest('hex');
-
-/** Two requests can race to insert the same row. The second attempt sees the first one's row. */
-async function retryOnDuplicate<T>(db: Db, work: (query: Query) => Promise<T>): Promise<T> {
-  try {
-    return await db.transaction(work);
-  } catch (error) {
-    if ((error as { code?: string }).code !== '23505') throw error;
-    return db.transaction(work);
-  }
-}
-
-async function findMember(query: Query, sub: string, groupId: string) {
-  const [member] = await query<{ userId: string; playerId: string; role: string }>(
-    `SELECT u.id AS "userId", p.id AS "playerId", p.role
-       FROM players p
-       JOIN users u ON u.id = p.user_id
-      WHERE u.cognito_sub = $1 AND p.group_id = $2 AND p.removed_at IS NULL`,
-    [sub, groupId],
-  );
-  return member;
-}
-
-async function requireMember(query: Query, sub: string, groupId: string) {
-  const member = await findMember(query, sub, groupId);
-  // Not 403: people outside a group shouldn't learn that it exists.
-  if (!member) throw new ApiError(404, 'Group not found');
-  return member;
-}
-
-async function requireAdmin(query: Query, sub: string, groupId: string) {
-  const member = await requireMember(query, sub, groupId);
-  if (member.role !== 'admin') throw new ApiError(403, 'Only a group admin can do that');
-  return member;
-}
-
-async function ensureUser(query: Query, sub: string, displayName: string) {
-  const [user] = await query<{ id: string }>('SELECT id FROM users WHERE cognito_sub = $1', [sub]);
-  if (user) return user.id;
-  const id = randomUUID();
-  await query('INSERT INTO users (id, cognito_sub, display_name) VALUES ($1, $2, $3)', [id, sub, displayName]);
-  return id;
-}
 
 async function addPlayer(query: Query, groupId: string, userId: string, displayName: string, role: string) {
   await query('INSERT INTO players (id, group_id, user_id, display_name, role) VALUES ($1, $2, $3, $4, $5)', [

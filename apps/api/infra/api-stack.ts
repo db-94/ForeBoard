@@ -11,6 +11,8 @@ import { Runtime } from 'aws-cdk-lib/aws-lambda';
 import { NodejsFunction } from 'aws-cdk-lib/aws-lambda-nodejs';
 import type { Construct } from 'constructs';
 
+import { routes } from '../src/app';
+
 export const STAGES = ['gamma', 'prod'] as const;
 
 export interface ApiStackProps extends StackProps {
@@ -49,7 +51,10 @@ export class ApiStack extends Stack {
     fn.addToRolePolicy(
       new PolicyStatement({ actions: ['dsql:DbConnect'], resources: [database.attrResourceArn] }),
     );
-    const integration = new HttpLambdaIntegration('ApiIntegration', fn);
+    const integration = new HttpLambdaIntegration('ApiIntegration', fn, {
+      // One permission for the whole API. One per route would outgrow Lambda's policy limit.
+      scopePermissionToRoute: false,
+    });
 
     const api = new HttpApi(this, 'HttpApi', {
       // Local web dev against gamma only. Add each stage's hosted web address when there is one.
@@ -64,17 +69,9 @@ export class ApiStack extends Stack {
     });
     api.addRoutes({ path: '/health', methods: [HttpMethod.GET], integration });
     const authorizer = new HttpUserPoolAuthorizer('Authorizer', users, { userPoolClients: [client] });
-    const signedInRoutes: [HttpMethod, string][] = [
-      [HttpMethod.GET, '/me'],
-      [HttpMethod.GET, '/groups'],
-      [HttpMethod.POST, '/groups'],
-      [HttpMethod.GET, '/groups/{groupId}'],
-      [HttpMethod.POST, '/groups/{groupId}/invites'],
-      [HttpMethod.DELETE, '/groups/{groupId}/invites/{inviteId}'],
-      [HttpMethod.POST, '/invites/accept'],
-    ];
-    for (const [method, routePath] of signedInRoutes) {
-      api.addRoutes({ path: routePath, methods: [method], integration, authorizer });
+    for (const routeKey of Object.keys(routes)) {
+      const [method, routePath] = routeKey.split(' ');
+      api.addRoutes({ path: routePath, methods: [method as HttpMethod], integration, authorizer });
     }
 
     new CfnOutput(this, 'ApiUrl', { value: api.apiEndpoint });

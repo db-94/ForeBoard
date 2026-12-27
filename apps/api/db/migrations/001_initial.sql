@@ -149,6 +149,7 @@ CREATE TABLE scores (
 );
 
 CREATE INDEX ASYNC players_user ON players (user_id);
+CREATE INDEX ASYNC round_players_player ON round_players (player_id);
 CREATE INDEX ASYNC courses_group ON courses (group_id);
 CREATE INDEX ASYNC tees_course ON tees (course_id);
 CREATE INDEX ASYNC round_sets_group ON round_sets (group_id);
@@ -156,6 +157,8 @@ CREATE INDEX ASYNC suggestions_group ON suggestions (group_id);
 CREATE INDEX ASYNC rounds_group ON rounds (group_id, play_date);
 CREATE INDEX ASYNC rounds_set ON rounds (set_id);
 
--- The API's role only gets the tables it uses. Grant more in the migration that needs them.
+-- The API's role only gets what it uses. Grant more in the migration that needs it.
 GRANT USAGE ON SCHEMA public TO foreboard_api;
-GRANT SELECT, INSERT, UPDATE ON users, golf_groups, players, invites TO foreboard_api;
+GRANT SELECT, INSERT, UPDATE ON users, golf_groups, players, invites, courses, tees, holes,
+  round_sets, set_rule_votes, suggestions, suggestion_votes TO foreboard_api;
+GRANT SELECT, INSERT, UPDATE, DELETE ON rounds, round_players, scores TO foreboard_api;

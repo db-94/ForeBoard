@@ -2,27 +2,10 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { before, test } from 'node:test';
 
-import { PGlite } from '@electric-sql/pglite';
-
 import { migrate } from '../db/migrate';
-import { createHandler } from '../src/app';
-import type { Query } from '../src/db';
+import { applied, autocommit, call, newGroup, pg, setUpDatabase } from './support';
 
-// An in-process Postgres stands in for DSQL. It has no INDEX ASYNC.
-const pg = new PGlite();
-const handler = createHandler({
-  transaction: (work) =>
-    pg.transaction((tx) => work(async (sql, params) => (await tx.query(sql, params)).rows as never)),
-});
-
-const applied: string[] = [];
-const autocommit: Query = async (sql, params) =>
-  (await pg.query(sql.replace('INDEX ASYNC', 'INDEX'), params)).rows as never;
-
-before(async () => {
-  await pg.query('CREATE ROLE foreboard_api');
-  await migrate(autocommit, (message) => applied.push(message));
-});
+before(setUpDatabase);
 
 test('migrations run once, and can resume after stopping partway', async () => {
   assert.ok(applied.length > 0);
@@ -34,22 +17,6 @@ test('migrations run once, and can resume after stopping partway', async () => {
   await migrate(autocommit, (message) => again.push(message));
   assert.equal(again.length, 1);
 });
-
-async function call(routeKey: string, sub: string, body?: unknown, pathParameters?: Record<string, string>) {
-  const response = await handler({
-    routeKey,
-    pathParameters,
-    body: body === undefined ? undefined : JSON.stringify(body),
-    requestContext: { authorizer: { jwt: { claims: { sub } } } },
-  } as never);
-  return { status: response.statusCode, body: response.body ? JSON.parse(response.body) : undefined };
-}
-
-async function newGroup(owner: string) {
-  const groupId = randomUUID();
-  await call('POST /groups', owner, { id: groupId, name: 'Saturday', displayName: 'Owner' });
-  return groupId;
-}
 
 const invite = async (sub: string, groupId: string) =>
   call('POST /groups/{groupId}/invites', sub, undefined, { groupId });

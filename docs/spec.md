@@ -62,6 +62,7 @@ Scores can be entered without signal and sync later.
 - Watch app: native code (SwiftUI for Apple Watch, Kotlin for Wear OS).
 
 ## Open questions
+- How does the points per day rule award points?
 - If two people edit the same score, which wins?
 - Sign-in methods?
 - How does the live leaderboard get updates and push to Live Activities?

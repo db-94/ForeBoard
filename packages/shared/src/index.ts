@@ -1,0 +1,100 @@
+export type Format = 'stroke' | 'stableford';
+export type ScoringRule = 'total' | 'points_per_day' | 'best_n';
+
+export interface Hole {
+  number: number;
+  par: number;
+  strokeIndex: number | null;
+  yards?: number | null;
+}
+
+/** strokes is null when the player picked up. */
+export interface Score {
+  holeNumber: number;
+  strokes: number | null;
+}
+
+/** World Handicap System course handicap. A 9-hole tee uses half the index and 9-hole ratings. */
+export function courseHandicap(index: number, slope: number, rating: number, par: number, holes: number) {
+  return Math.round(((holes === 9 ? index / 2 : index) * slope) / 113 + (rating - par));
+}
+
+/** Handicap strokes per hole number. A negative (plus) handicap gives strokes back on the easiest holes. */
+export function strokesReceived(handicap: number, holes: Hole[]) {
+  const hardestFirst = [...holes].sort((a, b) => a.strokeIndex! - b.strokeIndex!);
+  const each = Math.floor(handicap / holes.length);
+  const extra = handicap - each * holes.length;
+  return new Map(hardestFirst.map((hole, rank) => [hole.number, each + (rank < extra ? 1 : 0)]));
+}
+
+export interface HoleResult {
+  holeNumber: number;
+  par: number;
+  /** Net of any handicap strokes. null when the player picked up. */
+  net: number | null;
+  points: number;
+}
+
+export function holeResults(holes: Hole[], scores: Score[], handicap: number | null): HoleResult[] {
+  const received = handicap === null ? null : strokesReceived(handicap, holes);
+  return scores.flatMap(({ holeNumber, strokes }) => {
+    const hole = holes.find((h) => h.number === holeNumber);
+    if (!hole) return [];
+    const net = strokes === null ? null : strokes - (received?.get(holeNumber) ?? 0);
+    const points = net === null ? 0 : Math.max(0, 2 + hole.par - net);
+    return [{ holeNumber, par: hole.par, net, points }];
+  });
+}
+
+/** Best ball: the team takes the better result on each hole. */
+export function bestBall(players: HoleResult[][]): HoleResult[] {
+  const best = new Map<number, HoleResult>();
+  for (const result of players.flat()) {
+    const current = best.get(result.holeNumber);
+    if (!current || (result.net ?? Infinity) < (current.net ?? Infinity)) best.set(result.holeNumber, result);
+  }
+  return [...best.values()];
+}
+
+export interface Total {
+  thru: number;
+  points: number;
+  /** Net strokes and score to par. null in stroke play once a hole has no score. */
+  net: number | null;
+  toPar: number | null;
+}
+
+export function total(results: HoleResult[]): Total {
+  const complete = results.every((r) => r.net !== null);
+  const net = complete ? results.reduce((sum, r) => sum + r.net!, 0) : null;
+  return {
+    thru: results.length,
+    points: results.reduce((sum, r) => sum + r.points, 0),
+    net,
+    toPar: net === null ? null : net - results.reduce((sum, r) => sum + r.par, 0),
+  };
+}
+
+/** A number where higher is better, or null if there is nothing to rank. */
+export function rankValue(format: Format, result: Total) {
+  if (result.thru === 0) return null;
+  if (format === 'stableford') return result.points;
+  return result.toPar === null ? null : -result.toPar;
+}
+
+/** Sorts by each key in turn (higher first). Equal keys share a position; a null key is unranked. */
+export function rank<T>(entries: T[], keys: (entry: T) => number[] | null) {
+  const compare = (a: number[], b: number[]) => {
+    const i = a.findIndex((value, at) => value !== b[at]);
+    return i === -1 ? 0 : b[i] - a[i];
+  };
+  const ranked = entries.filter((e) => keys(e) !== null).sort((a, b) => compare(keys(a)!, keys(b)!));
+  let position = 0;
+  return [
+    ...ranked.map((entry, i) => {
+      if (i === 0 || compare(keys(entry)!, keys(ranked[i - 1])!) !== 0) position = i + 1;
+      return { ...entry, position: position as number | null };
+    }),
+    ...entries.filter((e) => keys(e) === null).map((entry) => ({ ...entry, position: null as number | null })),
+  ];
+}

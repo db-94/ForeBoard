@@ -4,8 +4,9 @@ A public app (Android, iOS, web) for invite-only golf groups to plan rounds and 
 The spec is in `docs/spec.md`. Read it before designing or building a feature.
 
 ## Status
-Expo starter app (SDK 58, expo-router) and an API with groups and invites
-(`apps/api/src`). The app has no ForeBoard screens yet. Nothing has been deployed.
+Expo starter app (SDK 58, expo-router) and an API for the core features
+(`docs/api.md`). The app has no ForeBoard screens yet. Nothing has been deployed.
+Scoring rules live in `packages/shared`, for the app to reuse offline.
 
 ## Deploying
 A push to `main` deploys gamma and then production (us-west-2). See `docs/deploy.md`.
