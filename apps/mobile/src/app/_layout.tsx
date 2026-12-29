@@ -1,18 +1,53 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { useColorScheme, View } from 'react-native';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+import { SignIn } from '@/components/sign-in';
+import { useTheme } from '@/constants/theme';
+import { SessionProvider, useSession } from '@/lib/session';
 
-SplashScreen.preventAutoHideAsync();
+// Gives a screen opened from a link a way back to the list of groups.
+export const unstable_settings = { anchor: 'index' };
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+export default function RootLayout() {
+  const theme = useTheme();
+  const base = useColorScheme() === 'dark' ? DarkTheme : DefaultTheme;
+  const colors = {
+    ...base.colors,
+    primary: theme.accent,
+    background: theme.background,
+    card: theme.background,
+    text: theme.text,
+    border: theme.border,
+  };
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
+    <ThemeProvider value={{ ...base, colors }}>
+      <SessionProvider>
+        <StatusBar style="auto" />
+        <App />
+      </SessionProvider>
     </ThemeProvider>
+  );
+}
+
+function App() {
+  const theme = useTheme();
+  const { session } = useSession();
+  if (session === undefined) return <View style={{ flex: 1, backgroundColor: theme.background }} />;
+  // Shown in place of the screens, so an invite link is still there after signing in.
+  if (!session) return <SignIn />;
+  return (
+    // The key drops one person's screens before the next person sees them.
+    <Stack key={session.token} screenOptions={{ headerShadowVisible: false }}>
+      <Stack.Screen name="index" options={{ title: 'Groups' }} />
+      <Stack.Screen name="profile" options={{ title: 'Your profile' }} />
+      <Stack.Screen name="join" options={{ title: 'Join a group' }} />
+      <Stack.Screen name="invite/[token]" options={{ title: 'Join a group' }} />
+      <Stack.Screen name="groups/new" options={{ title: 'New group' }} />
+      <Stack.Screen name="groups/[groupId]/index" options={{ title: 'Group' }} />
+      <Stack.Screen name="groups/[groupId]/invite" options={{ title: 'Invite people' }} />
+      <Stack.Screen name="groups/[groupId]/players/new" options={{ title: 'Add a guest' }} />
+      <Stack.Screen name="groups/[groupId]/players/[playerId]" options={{ title: 'Edit guest' }} />
+    </Stack>
   );
 }

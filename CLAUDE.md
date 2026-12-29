@@ -4,8 +4,9 @@ A public app (Android, iOS, web) for invite-only golf groups to plan rounds and 
 The spec is in `docs/spec.md`. Read it before designing or building a feature.
 
 ## Status
-Expo starter app (SDK 58, expo-router) and an API for the core features
-(`docs/api.md`). The app has no ForeBoard screens yet. Nothing has been deployed.
+Expo app (SDK 58, expo-router) with sign-in, groups, invites, guests and profile screens, and an API for
+the core features (`docs/api.md`). Courses, planning, rounds and scoring have no screens yet.
+Nothing has been deployed.
 Scoring rules live in `packages/shared`, for the app to reuse offline.
 
 ## Deploying
@@ -25,12 +26,20 @@ per transaction. The schema is in `apps/api/db/migrations`.
 
 ## Commands
 - `npm install`
+- `npm run api`: the API on this computer at http://localhost:8787, with no AWS. The app uses it by
+  default in development; set `EXPO_PUBLIC_API_URL` for another. Data is kept in `apps/api/.local-db`.
+  Delete that folder to start over, and after editing a migration that has already run locally.
 - `npm run web`, `npm run ios`, `npm run android`
-- `npm test` (API tests)
+- `npm test` (scoring and API tests)
 - `npm run synth` (build the CloudFormation template; deploys nothing)
 - `npm run typecheck` (`apps/mobile/expo-env.d.ts` is created by the first `expo start`)
 
 Run these from the repo root.
+
+## Sign-in
+Local development uses a stand-in: any name signs in as that person (`apps/api/local/server.ts`,
+`apps/mobile/src/lib/session.tsx`). It is off in release builds, which can't sign in until Cognito is
+added. Never deploy `apps/api/local`.
 
 ## Design rules
 - Score entry must work offline and sync later.

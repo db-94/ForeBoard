@@ -6,7 +6,7 @@ it can create offline and safely resend.
 
 | Area | Routes |
 |---|---|
-| Me | `GET /me`, `PATCH /me` (name, handicap), `DELETE /me` |
+| Me | `GET /me` (name and handicap, null before joining a group), `PATCH /me`, `DELETE /me` |
 | Groups | `GET /groups`, `POST /groups`, `GET G`, `DELETE G/membership` (leave) |
 | Invites | `POST G/invites`, `DELETE G/invites/{inviteId}`, `POST /invites/accept` |
 | Guests | `POST G/guests`, `PATCH` and `DELETE G/guests/{playerId}` |

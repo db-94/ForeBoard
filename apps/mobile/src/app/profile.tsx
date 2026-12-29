@@ -1,0 +1,43 @@
+import { useRouter } from 'expo-router';
+
+import { PlayerForm } from '@/components/player-form';
+import { Button, Loading, Screen, Txt } from '@/components/ui';
+import { useApi, useLoad, type Me } from '@/lib/api';
+import { useSession } from '@/lib/session';
+
+export default function ProfileScreen() {
+  const router = useRouter();
+  const api = useApi();
+  const { signOut } = useSession();
+  const { data, error, reload } = useLoad<Me>('/me');
+
+  return (
+    <Screen>
+      {!data ? (
+        <Loading error={error} retry={reload} />
+      ) : data.displayName === null ? (
+        <Txt color="textSecondary">Create or join a group to set your name and handicap.</Txt>
+      ) : (
+        <>
+          <Txt color="textSecondary">Used in all your groups. Changing your handicap doesn&apos;t change past rounds.</Txt>
+          <PlayerForm
+            initial={{ displayName: data.displayName, handicapIndex: data.handicapIndex }}
+            submitTitle="Save"
+            onSubmit={async (details) => {
+              await api('PATCH', '/me', details);
+              router.dismissTo('/');
+            }}
+          />
+        </>
+      )}
+      <Button
+        title="Sign out"
+        kind="secondary"
+        onPress={async () => {
+          router.dismissTo('/');
+          await signOut();
+        }}
+      />
+    </Screen>
+  );
+}

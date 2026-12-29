@@ -87,6 +87,7 @@ export function setLeaderboard(db: Db, sub: string, groupId: string, setId: stri
     });
     // For totals, more rounds counted ranks first, so missing a day can't win. A missed round
     // already scores no place points.
+    summed.sort((a, b) => a.displayName.localeCompare(b.displayName)); // a steady order for ties
     const ranked = rank(summed, (p) =>
       p.rounds ? (set.scoringRule === 'place_points' ? [p.value] : [p.rounds, p.value]) : null,
     );

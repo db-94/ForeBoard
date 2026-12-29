@@ -85,6 +85,7 @@ test('only people in the round, its creator or an admin can score it', async () 
 test('net scoring uses the handicap at the time of the round', async () => {
   const c = await club();
   await call('PATCH /me', c.owner, { handicapIndex: 18 });
+  assert.deepEqual((await call('GET /me', c.owner)).body, { displayName: 'Owner', handicapIndex: 18 });
   assert.equal((await c.round([{ playerId: c.ids.friend }], { useHandicap: true })).status, 400);
   const { id } = await c.round([{ playerId: c.ids.owner }], { useHandicap: true });
   await c.score(c.owner, id, c.ids.owner, nine(5));

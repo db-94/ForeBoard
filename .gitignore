@@ -49,3 +49,4 @@ cdk.out/
 cdk.context.json.bak
 
 apps/api/outputs.json
+apps/api/.local-db/

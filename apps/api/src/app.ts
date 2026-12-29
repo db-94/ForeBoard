@@ -112,7 +112,7 @@ const G = '/groups/{groupId}';
 
 /** Every signed-in route. CDK reads the keys, so a route only needs adding here. */
 export const routes: Record<string, (request: Request) => Promise<Reply>> = {
-  'GET /me': async ({ sub }) => ok({ userId: sub }),
+  'GET /me': async ({ db, sub }) => ok(await players.getMe(db, sub)),
   'PATCH /me': async ({ db, sub, body }) => (await players.updateMe(db, sub, body(schemas.profile)), done),
   'DELETE /me': async ({ db, sub }) => (await players.deleteAccount(db, sub), done),
 

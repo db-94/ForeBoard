@@ -50,6 +50,17 @@ export function removeGuest(db: Db, sub: string, groupId: string, playerId: stri
   });
 }
 
+/** The name and handicap are null until the person creates or joins a group. */
+export function getMe(db: Db, sub: string) {
+  return db.transaction(async (query) => {
+    const [user] = await query<{ displayName: string; handicapIndex: number | null }>(
+      'SELECT display_name AS "displayName", handicap_index::float AS "handicapIndex" FROM users WHERE cognito_sub = $1',
+      [sub],
+    );
+    return user ?? { displayName: null, handicapIndex: null };
+  });
+}
+
 /** Updates the signed-in person's own name and handicap, across all their groups. */
 export function updateMe(db: Db, sub: string, input: { displayName?: string; handicapIndex?: number | null }) {
   return db.transaction(async (query) => {

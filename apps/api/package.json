@@ -5,6 +5,7 @@
   "description": "API for Lambda behind API Gateway",
   "scripts": {
     "typecheck": "tsc --noEmit",
+    "local": "tsx local/server.ts",
     "test": "tsx --test test/*.test.ts",
     "synth": "cdk synth --quiet",
     "db:migrate": "tsx scripts/migrate.ts"
