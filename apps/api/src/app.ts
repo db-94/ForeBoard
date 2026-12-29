@@ -146,6 +146,8 @@ export const routes: Record<string, (request: Request) => Promise<Reply>> = {
     ok({ suggestions: await planning.listSuggestions(db, sub, id('groupId')) }),
   [`POST ${G}/suggestions`]: async ({ db, sub, id, body }) =>
     created(await planning.createSuggestion(db, sub, id('groupId'), body(schemas.suggestion))),
+  [`DELETE ${G}/suggestions/{suggestionId}`]: async ({ db, sub, id }) =>
+    (await planning.removeSuggestion(db, sub, id('groupId'), id('suggestionId')), done),
   [`PUT ${G}/suggestions/{suggestionId}/vote`]: async ({ db, sub, id, body }) => {
     const { response } = body(schemas.response);
     await planning.voteOnSuggestion(db, sub, id('groupId'), id('suggestionId'), response);

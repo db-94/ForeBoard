@@ -10,12 +10,11 @@ export default function GroupsScreen() {
 
   // Opened behind a link, this screen is given the link's parameters. Drop them, or an invite's
   // token would show in this page's address.
-  const { token, groupId, playerId } = useLocalSearchParams();
-  const hasParams = Boolean(token || groupId || playerId);
+  const inherited = Object.keys(useLocalSearchParams()).join();
   useFocusEffect(
     useCallback(() => {
-      if (hasParams) router.setParams({ token: undefined, groupId: undefined, playerId: undefined });
-    }, [hasParams, router]),
+      if (inherited) router.setParams(Object.fromEntries(inherited.split(',').map((key) => [key, undefined])));
+    }, [inherited, router]),
   );
 
   return (

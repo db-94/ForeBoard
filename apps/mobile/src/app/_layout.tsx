@@ -46,6 +46,12 @@ function App() {
       <Stack.Screen name="groups/new" options={{ title: 'New group' }} />
       <Stack.Screen name="groups/[groupId]/index" options={{ title: 'Group' }} />
       <Stack.Screen name="groups/[groupId]/invite" options={{ title: 'Invite people' }} />
+      <Stack.Screen name="groups/[groupId]/plans/index" options={{ title: 'Plans' }} />
+      <Stack.Screen name="groups/[groupId]/plans/new" options={{ title: 'Suggest a round' }} />
+      <Stack.Screen name="groups/[groupId]/courses/index" options={{ title: 'Courses' }} />
+      <Stack.Screen name="groups/[groupId]/courses/new" options={{ title: 'Add a course' }} />
+      <Stack.Screen name="groups/[groupId]/courses/[courseId]/index" options={{ title: 'Course' }} />
+      <Stack.Screen name="groups/[groupId]/courses/[courseId]/new-tee" options={{ title: 'Add a tee' }} />
       <Stack.Screen name="groups/[groupId]/players/new" options={{ title: 'Add a guest' }} />
       <Stack.Screen name="groups/[groupId]/players/[playerId]" options={{ title: 'Edit guest' }} />
     </Stack>

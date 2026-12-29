@@ -60,7 +60,27 @@ test('suggestions are voted on, and a vote can change', async () => {
   await c.at(c.friend, 'PUT', '/suggestions/{suggestionId}/vote', { response: 'no' }, ids);
   await c.at(c.friend, 'PUT', '/suggestions/{suggestionId}/vote', { response: 'yes' }, ids);
   const [suggestion] = (await c.at(c.friend, 'GET', '/suggestions')).body.suggestions;
-  assert.deepEqual([suggestion.votes, suggestion.myVote, suggestion.playDate], [{ yes: 1, maybe: 0, no: 0 }, 'yes', '2027-02-06']);
+  assert.deepEqual([suggestion.votes, suggestion.myVote, suggestion.playDate], [{ yes: ['Friend'], maybe: [], no: [] }, 'yes', '2027-02-06']);
+});
+
+test('a suggestion is removed by whoever made it or an admin', async () => {
+  const c = await club();
+  const suggest = async (sub: string) => {
+    const id = randomUUID();
+    await c.at(sub, 'POST', '/suggestions', { id, playDate: '2027-02-06' });
+    await c.at(c.friend, 'PUT', '/suggestions/{suggestionId}/vote', { response: 'yes' }, { suggestionId: id });
+    return { suggestionId: id };
+  };
+  const remove = async (sub: string, ids: Record<string, string>) =>
+    (await c.at(sub, 'DELETE', '/suggestions/{suggestionId}', undefined, ids)).status;
+  const byOwner = await suggest(c.owner);
+  const list = (await c.at(c.friend, 'GET', '/suggestions')).body.suggestions;
+  assert.equal(list[0].canRemove, false);
+  assert.equal(await remove(c.friend, byOwner), 403);
+  assert.equal(await remove(c.owner, byOwner), 204);
+  assert.equal(await remove(c.friend, await suggest(c.friend)), 204);
+  assert.equal(await remove(c.owner, await suggest(c.friend)), 204);
+  assert.equal((await c.at(c.owner, 'GET', '/suggestions')).body.suggestions.length, 0);
 });
 
 test('offline scores sync in any order and the latest wins', async () => {

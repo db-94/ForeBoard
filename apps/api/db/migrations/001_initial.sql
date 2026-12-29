@@ -160,5 +160,5 @@ CREATE INDEX ASYNC rounds_set ON rounds (set_id);
 -- The API's role only gets what it uses. Grant more in the migration that needs it.
 GRANT USAGE ON SCHEMA public TO foreboard_api;
 GRANT SELECT, INSERT, UPDATE ON users, golf_groups, players, invites, courses, tees, holes,
-  round_sets, set_rule_votes, suggestions, suggestion_votes TO foreboard_api;
-GRANT SELECT, INSERT, UPDATE, DELETE ON rounds, round_players, scores TO foreboard_api;
+  round_sets, set_rule_votes TO foreboard_api;
+GRANT SELECT, INSERT, UPDATE, DELETE ON rounds, round_players, scores, suggestions, suggestion_votes TO foreboard_api;

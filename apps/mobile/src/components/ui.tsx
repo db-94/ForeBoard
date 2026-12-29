@@ -125,6 +125,51 @@ export function Field({ label, help, ...props }: TextInputProps & { label: strin
   );
 }
 
+/** One choice from a few, side by side. */
+export function Segments<T extends string | number>({
+  label,
+  options,
+  value,
+  onChange,
+  disabled,
+}: {
+  label: string;
+  options: { value: T; label: string }[];
+  value: T | null;
+  onChange: (value: T) => void;
+  disabled?: boolean;
+}) {
+  const theme = useTheme();
+  return (
+    <View role="radiogroup" aria-label={label} style={styles.segments}>
+      {options.map((option) => {
+        const selected = option.value === value;
+        return (
+          <Pressable
+            key={option.value}
+            role="radio"
+            aria-checked={selected}
+            disabled={disabled}
+            onPress={() => onChange(option.value)}
+            style={[
+              styles.segment,
+              { borderColor: selected ? theme.accent : theme.border, backgroundColor: selected ? theme.accent : 'transparent' },
+            ]}>
+            <Txt type="small" color={selected ? 'onAccent' : 'text'} style={styles.segmentText}>
+              {option.label}
+            </Txt>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+export function Card({ children }: PropsWithChildren) {
+  const theme = useTheme();
+  return <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}>{children}</View>;
+}
+
 /** A bordered list. Children are `Row`s. */
 export function List({ children }: PropsWithChildren) {
   const theme = useTheme();
@@ -172,6 +217,27 @@ export function Row({
   );
 }
 
+/** A `List` row that is one of several choices. */
+export function OptionRow({
+  title,
+  detail,
+  selected,
+  onPress,
+  first,
+}: {
+  title: string;
+  detail?: string;
+  selected: boolean;
+  onPress: () => void;
+  first?: boolean;
+}) {
+  return (
+    <Pressable role="radio" aria-checked={selected} onPress={onPress}>
+      <Row title={title} detail={detail} first={first} trailing={selected && <Txt color="accent">✓</Txt>} />
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
   screen: {
     width: '100%',
@@ -193,6 +259,10 @@ const styles = StyleSheet.create({
   dimmed: { opacity: 0.6 },
   field: { gap: Spacing.one },
   input: { minHeight: 48, borderWidth: 1, borderRadius: 10, paddingHorizontal: 12, fontSize: 16 },
+  segments: { flexDirection: 'row', gap: Spacing.two },
+  segment: { flex: 1, minHeight: 44, borderWidth: 1, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  segmentText: { fontWeight: '600' },
+  card: { borderWidth: 1, borderRadius: 12, padding: Spacing.three, gap: 12 },
   list: { borderWidth: 1, borderRadius: 12, overflow: 'hidden' },
   row: {
     minHeight: 56,

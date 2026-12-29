@@ -11,7 +11,7 @@ it can create offline and safely resend.
 | Invites | `POST G/invites`, `DELETE G/invites/{inviteId}`, `POST /invites/accept` |
 | Guests | `POST G/guests`, `PATCH` and `DELETE G/guests/{playerId}` |
 | Courses | `GET` and `POST G/courses`, `GET G/courses/{courseId}`, `POST G/courses/{courseId}/tees` |
-| Suggestions | `GET` and `POST G/suggestions`, `PUT G/suggestions/{suggestionId}/vote` |
+| Suggestions | `GET` and `POST G/suggestions`, `DELETE G/suggestions/{suggestionId}` (whoever made it, or an admin), `PUT G/suggestions/{suggestionId}/vote` |
 | Sets | `GET` and `POST G/sets`, `PUT G/sets/{setId}/vote`, `PUT G/sets/{setId}/rule`, `GET G/sets/{setId}/leaderboard` |
 | Rounds | `GET` and `POST G/rounds`, `GET G/rounds/{roundId}`, `POST G/rounds/{roundId}/scores`, `GET G/rounds/{roundId}/leaderboard` |
 

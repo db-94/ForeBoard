@@ -4,8 +4,9 @@ A public app (Android, iOS, web) for invite-only golf groups to plan rounds and 
 The spec is in `docs/spec.md`. Read it before designing or building a feature.
 
 ## Status
-Expo app (SDK 58, expo-router) with sign-in, groups, invites, guests and profile screens, and an API for
-the core features (`docs/api.md`). Courses, planning, rounds and scoring have no screens yet.
+Expo app (SDK 58, expo-router) with screens for sign-in, groups, invites, guests, profile, courses, tees and
+suggestions, and an API for the core features (`docs/api.md`). Sets, rounds, scoring and leaderboards
+have no screens yet.
 Nothing has been deployed.
 Scoring rules live in `packages/shared`, for the app to reuse offline.
 

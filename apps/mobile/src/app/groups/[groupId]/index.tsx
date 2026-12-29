@@ -48,6 +48,19 @@ export default function GroupScreen() {
     <Screen>
       <Stack.Screen options={{ title: group.name }} />
       <ErrorText>{error}</ErrorText>
+      <List>
+        <Row
+          first
+          title="Plans"
+          detail="Suggest dates and courses, and vote"
+          href={{ pathname: '/groups/[groupId]/plans', params: { groupId } }}
+        />
+        <Row
+          title="Courses"
+          detail="Tees and scorecards"
+          href={{ pathname: '/groups/[groupId]/courses', params: { groupId } }}
+        />
+      </List>
       <Txt type="heading">Players</Txt>
       <List>
         {group.players.map((player, i) => (

@@ -26,26 +26,28 @@ export function createSuggestion(
 export function listSuggestions(db: Db, sub: string, groupId: string) {
   return db.transaction(async (query) => {
     const me = await requireMember(query, sub, groupId);
-    const suggestions = await query<{ id: string }>(
-      `SELECT id, set_id AS "setId", course_id AS "courseId", play_date::text AS "playDate"
+    const suggestions = await query<{ id: string; createdBy: string }>(
+      `SELECT id, set_id AS "setId", course_id AS "courseId", play_date::text AS "playDate", created_by AS "createdBy"
          FROM suggestions WHERE group_id = $1 ORDER BY created_at`,
       [groupId],
     );
-    const votes = await query<{ suggestionId: string; playerId: string; response: string }>(
-      `SELECT v.suggestion_id AS "suggestionId", v.player_id AS "playerId", v.response
+    const votes = await query<{ suggestionId: string; playerId: string; displayName: string; response: string }>(
+      `SELECT v.suggestion_id AS "suggestionId", v.player_id AS "playerId", p.display_name AS "displayName", v.response
          FROM suggestion_votes v
          JOIN suggestions s ON s.id = v.suggestion_id
          JOIN players p ON p.id = v.player_id
-        WHERE s.group_id = $1 AND p.removed_at IS NULL`,
+        WHERE s.group_id = $1 AND p.removed_at IS NULL
+        ORDER BY p.display_name`,
       [groupId],
     );
-    return suggestions.map((s) => {
+    return suggestions.map(({ createdBy, ...s }) => {
       const mine = votes.filter((v) => v.suggestionId === s.id);
-      const count = (response: string) => mine.filter((v) => v.response === response).length;
+      const names = (response: string) => mine.filter((v) => v.response === response).map((v) => v.displayName);
       return {
         ...s,
-        votes: { yes: count('yes'), maybe: count('maybe'), no: count('no') },
+        votes: { yes: names('yes'), maybe: names('maybe'), no: names('no') },
         myVote: mine.find((v) => v.playerId === me.playerId)?.response ?? null,
+        canRemove: me.role === 'admin' || createdBy === me.userId,
       };
     });
   });
@@ -66,6 +68,22 @@ export function voteOnSuggestion(db: Db, sub: string, groupId: string, suggestio
         : 'INSERT INTO suggestion_votes (suggestion_id, player_id, response) VALUES ($1, $2, $3)',
       [...key, response],
     );
+  });
+}
+
+export function removeSuggestion(db: Db, sub: string, groupId: string, suggestionId: string) {
+  return db.transaction(async (query) => {
+    const me = await requireMember(query, sub, groupId);
+    const [suggestion] = await query<{ createdBy: string }>(
+      'SELECT created_by AS "createdBy" FROM suggestions WHERE id = $1 AND group_id = $2',
+      [suggestionId, groupId],
+    );
+    if (!suggestion) throw new ApiError(404, 'Suggestion not found');
+    if (me.role !== 'admin' && suggestion.createdBy !== me.userId) {
+      throw new ApiError(403, 'Only an admin or the person who suggested it can do that');
+    }
+    await query('DELETE FROM suggestion_votes WHERE suggestion_id = $1', [suggestionId]);
+    await query('DELETE FROM suggestions WHERE id = $1', [suggestionId]);
   });
 }
 

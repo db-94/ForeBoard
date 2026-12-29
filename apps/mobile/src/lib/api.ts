@@ -36,6 +36,39 @@ export interface Me {
   handicapIndex: number | null;
 }
 
+export interface CourseSummary {
+  id: string;
+  name: string;
+  location: string | null;
+}
+export interface Hole {
+  number: number;
+  par: number;
+  strokeIndex: number | null;
+  yards: number | null;
+}
+export interface Tee {
+  id: string;
+  name: string;
+  courseRating: number | null;
+  slopeRating: number | null;
+  holes: Hole[];
+}
+export interface Course extends CourseSummary {
+  tees: Tee[];
+}
+export type Vote = 'yes' | 'maybe' | 'no';
+export interface Suggestion {
+  id: string;
+  courseId: string | null;
+  /** YYYY-MM-DD */
+  playDate: string | null;
+  /** The names of who voted for each. */
+  votes: Record<Vote, string[]>;
+  myVote: Vote | null;
+  canRemove: boolean;
+}
+
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 async function request<T>(token: string, method: Method, path: string, body?: unknown): Promise<T> {
