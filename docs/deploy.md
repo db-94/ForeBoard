@@ -25,6 +25,12 @@ Run with admin credentials for the AWS account.
 - A newer push replaces a production deploy that is still waiting for approval.
 - Migrations run after the new code is live, so code must work with the old schema for a moment.
 
+- Cognito sends its emails itself, which AWS limits to about 50 a day. Set up Amazon SES before launch.
+- Don't change how the user pool identifies people (email sign-in, capitals): AWS replaces the pool.
+
+## After production's first deploy
+Add its `ApiUrl` and `UserPoolClientId` outputs to `apps/mobile/src/lib/config.ts`.
+
 ## Adding a region later
 The region is set in `infra/app.ts` and the workflows. A second region also needs decisions about
 sign-in and data: a Cognito user pool belongs to one region.

@@ -1,12 +1,8 @@
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
-import { Platform } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { stage } from './config';
 import { useSignedIn } from './session';
-
-// An Android emulator reaches the computer it runs on at 10.0.2.2.
-const LOCAL_URL = `http://${Platform.OS === 'android' ? '10.0.2.2' : 'localhost'}:8787`;
-const BASE_URL = process.env.EXPO_PUBLIC_API_URL ?? (__DEV__ ? LOCAL_URL : '');
 
 export interface Player {
   id: string;
@@ -71,20 +67,13 @@ export interface Suggestion {
 
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
-async function request<T>(token: string, method: Method, path: string, body?: unknown): Promise<T> {
-  let response: Response;
-  try {
-    response = await fetch(BASE_URL + path, {
-      method,
-      headers: {
-        authorization: `Bearer ${token}`,
-        ...(body !== undefined && { 'content-type': 'application/json' }),
-      },
-      body: body === undefined ? undefined : JSON.stringify(body),
-    });
-  } catch {
-    throw new Error("Can't reach ForeBoard. Check your connection and try again.");
-  }
+type GetToken = (rejected?: string) => Promise<string>;
+
+async function request<T>(getToken: GetToken, method: Method, path: string, body?: unknown): Promise<T> {
+  const token = await getToken();
+  let response = await send(token, method, path, body);
+  // A token can be refused early, such as when this device's clock is wrong. Try once with a new one.
+  if (response.status === 401) response = await send(await getToken(token), method, path, body);
   const text = await response.text();
   let value;
   try {
@@ -96,12 +85,34 @@ async function request<T>(token: string, method: Method, path: string, body?: un
   return value as T;
 }
 
+async function send(token: string, method: Method, path: string, body?: unknown) {
+  try {
+    return await fetch(stage!.apiUrl + path, {
+      method,
+      headers: {
+        authorization: `Bearer ${token}`,
+        ...(body !== undefined && { 'content-type': 'application/json' }),
+      },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  } catch {
+    throw new Error("Can't reach ForeBoard. Check your connection and try again.");
+  }
+}
+
 /** Sends requests as the signed-in person. */
 export function useApi() {
-  const { token } = useSignedIn();
+  const { id, getToken } = useSignedIn();
+  // Always the latest getToken, without giving screens a new function to reload for.
+  const latest = useRef(getToken);
+  useEffect(() => {
+    latest.current = getToken;
+  });
   return useCallback(
-    <T = void,>(method: Method, path: string, body?: unknown) => request<T>(token, method, path, body),
-    [token],
+    <T = void,>(method: Method, path: string, body?: unknown) =>
+      request<T>((rejected) => latest.current(rejected), method, path, body),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- another person needs a fresh start
+    [id],
   );
 }
 
@@ -142,5 +153,5 @@ export function useAction() {
     }
     setBusy(false);
   };
-  return { busy, error, run };
+  return { busy, error, run, clear: () => setError(undefined) };
 }

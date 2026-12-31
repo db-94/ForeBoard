@@ -14,7 +14,7 @@ export default function NewGroupScreen() {
   // Kept across retries, so sending again can't make a second group.
   const [id] = useState(() => randomUUID());
   const [name, setName] = useState('');
-  const [displayName, setDisplayName] = useState(session.name);
+  const [displayName, setDisplayName] = useState(session.suggestedName);
 
   const submit = () =>
     run(async () => {

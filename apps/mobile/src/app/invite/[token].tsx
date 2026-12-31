@@ -11,7 +11,7 @@ export default function InviteScreen() {
   const session = useSignedIn();
   const { token } = useLocalSearchParams<{ token: string }>();
   const { busy, error, run } = useAction();
-  const [displayName, setDisplayName] = useState(session.name);
+  const [displayName, setDisplayName] = useState(session.suggestedName);
 
   const submit = () =>
     run(async () => {

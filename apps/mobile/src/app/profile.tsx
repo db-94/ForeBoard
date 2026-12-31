@@ -8,7 +8,7 @@ import { useSession } from '@/lib/session';
 export default function ProfileScreen() {
   const router = useRouter();
   const api = useApi();
-  const { signOut } = useSession();
+  const { session, signOut } = useSession();
   const { data, error, reload } = useLoad<Me>('/me');
 
   return (
@@ -30,6 +30,9 @@ export default function ProfileScreen() {
           />
         </>
       )}
+      <Txt type="small" color="textSecondary">
+        Signed in as {session?.account}
+      </Txt>
       <Button
         title="Sign out"
         kind="secondary"

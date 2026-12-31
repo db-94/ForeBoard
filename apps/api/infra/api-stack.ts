@@ -33,9 +33,21 @@ export class ApiStack extends Stack {
       selfSignUpEnabled: true,
       signInAliases: { email: true },
       autoVerify: { email: true },
+      passwordPolicy: {
+        minLength: 10, // the app says so too, in components/sign-in.tsx
+        requireLowercase: false,
+        requireUppercase: false,
+        requireDigits: false,
+        requireSymbols: false,
+      },
       removalPolicy: RemovalPolicy.RETAIN,
     });
-    const client = users.addClient('App', { authFlows: { userSrp: true } });
+    const client = users.addClient('App', {
+      authFlows: { userPassword: true }, // sent over HTTPS, straight from the app to Cognito
+      disableOAuth: true, // the app has its own sign-in screens
+      preventUserExistenceErrors: true,
+      refreshTokenValidity: Duration.days(180), // how long someone can go without opening the app
+    });
 
     const fn = new NodejsFunction(this, 'ApiFunction', {
       entry: path.join(__dirname, '../src/handler.ts'),

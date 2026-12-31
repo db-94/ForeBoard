@@ -7,7 +7,7 @@ The spec is in `docs/spec.md`. Read it before designing or building a feature.
 Expo app (SDK 58, expo-router) with screens for sign-in, groups, invites, guests, profile, courses, tees,
 suggestions, rounds, score entry and round leaderboards, and an API for the core features (`docs/api.md`).
 Sets have no screens yet. Unsent scores are only kept in memory (`apps/mobile/src/lib/rounds.tsx`).
-Nothing has been deployed.
+Gamma is deployed. Production isn't yet.
 Scoring rules live in `packages/shared`, for the app to reuse offline.
 
 ## Deploying
@@ -28,7 +28,7 @@ per transaction. The schema is in `apps/api/db/migrations`.
 ## Commands
 - `npm install`
 - `npm run api`: the API on this computer at http://localhost:8787, with no AWS. The app uses it by
-  default in development; set `EXPO_PUBLIC_API_URL` for another. Data is kept in `apps/api/.local-db`.
+  default in development; set `EXPO_PUBLIC_API_URL` to reach it from a real phone. Data is kept in `apps/api/.local-db`.
   Delete that folder to start over, and after editing a migration that has already run locally.
 - `npm run web`, `npm run ios`, `npm run android`
 - `npm test` (scoring and API tests)
@@ -38,9 +38,12 @@ per transaction. The schema is in `apps/api/db/migrations`.
 Run these from the repo root.
 
 ## Sign-in
-Local development uses a stand-in: any name signs in as that person (`apps/api/local/server.ts`,
-`apps/mobile/src/lib/session.tsx`). It is off in release builds, which can't sign in until Cognito is
-added. Never deploy `apps/api/local`.
+Email and password with Cognito (`apps/mobile/src/lib/cognito.ts`, `session.tsx`). Only the refresh token is
+saved on the device. `EXPO_PUBLIC_STAGE` picks what the app talks to (`apps/mobile/src/lib/config.ts`):
+- `local` (the default in development): the API on this computer, with a stand-in sign-in where any
+  name signs in as that person. It is left out of release builds. Never deploy `apps/api/local`.
+- `gamma`: the deployed test API, such as `EXPO_PUBLIC_STAGE=gamma npm run web -- --port 8090`.
+- `prod` (the default in release builds): add it to `config.ts` once production is deployed.
 
 ## Design rules
 - Score entry must work offline and sync later.

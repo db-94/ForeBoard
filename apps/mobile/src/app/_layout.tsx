@@ -39,7 +39,7 @@ function App() {
   if (!session) return <SignIn />;
   return (
     // The key drops one person's screens before the next person sees them.
-    <RoundsProvider key={session.token}>
+    <RoundsProvider key={session.id}>
       <Stack screenOptions={{ headerShadowVisible: false }}>
         <Stack.Screen name="index" options={{ title: 'Groups' }} />
         <Stack.Screen name="profile" options={{ title: 'Your profile' }} />
