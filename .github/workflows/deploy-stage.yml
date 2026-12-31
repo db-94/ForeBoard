@@ -1,0 +1,45 @@
+name: Deploy one stage
+
+on:
+  workflow_call:
+    inputs:
+      stage:
+        required: true
+        type: string
+      role:
+        required: true
+        type: string
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    # The AWS role trusts this GitHub environment. prod waits here for someone to approve it.
+    environment: ${{ inputs.stage }}
+    # One deploy per stage at a time. A running one is never cancelled.
+    concurrency:
+      group: deploy-${{ inputs.stage }}
+    env:
+      STAGE: ${{ inputs.stage }}
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ inputs.role }}
+          aws-region: us-west-2
+      - name: Deploy the stack
+        run: npx cdk deploy "ForeBoard-$STAGE" --require-approval never --outputs-file outputs.json
+      - name: Migrate the database
+        run: |
+          DSQL_ENDPOINT=$(jq -r ".[\"ForeBoard-$STAGE\"].DatabaseEndpoint" outputs.json) \
+          API_ROLE_ARN=$(jq -r ".[\"ForeBoard-$STAGE\"].ApiRoleArn" outputs.json) \
+          npm run db:migrate
+      - name: Check the API answers
+        run: curl --fail --retry 5 --retry-all-errors "$(jq -r ".[\"ForeBoard-$STAGE\"].ApiUrl" outputs.json)/health"

@@ -1,0 +1,31 @@
+{
+  "name": "@foreboard/api",
+  "version": "0.0.0",
+  "private": true,
+  "description": "API for Lambda behind API Gateway",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "local": "tsx local/server.ts",
+    "test": "tsx --test test/*.test.ts",
+    "synth": "cdk synth --quiet",
+    "db:migrate": "tsx scripts/migrate.ts"
+  },
+  "dependencies": {
+    "@aws/aurora-dsql-node-postgres-connector": "^0.1.10",
+    "aws-cdk-lib": "^2.279.0",
+    "constructs": "^10.8.1",
+    "pg": "^8.23.1",
+    "zod": "^4.6.7",
+    "@foreboard/shared": "*"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@types/aws-lambda": "^8.10.166",
+    "@types/node": "^24.19.5",
+    "@types/pg": "^8.23.1",
+    "aws-cdk": "^2.1152.0",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.16",
+    "typescript": "~6.0.3"
+  }
+}
