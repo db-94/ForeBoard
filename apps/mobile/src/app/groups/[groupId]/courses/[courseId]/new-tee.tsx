@@ -132,7 +132,7 @@ function TeeForm({ groupId, course }: { groupId: string; course: Course }) {
         </View>
       </View>
       <Txt type="small" color="textSecondary">
-        Check these against the scorecard. A tee can&apos;t be changed once it&apos;s added.
+        Check these against the scorecard. A tee can&apos;t be changed later, only removed and added again.
       </Txt>
       <ErrorText>{error}</ErrorText>
       <Button title="Add tee" onPress={submit} disabled={busy || !draft.name.trim()} />

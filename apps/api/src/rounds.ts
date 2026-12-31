@@ -24,7 +24,7 @@ export function createRound(db: Db, sub: string, groupId: string, input: NewRoun
     const [tee] = await query<{ rating: number | null; slope: number | null }>(
       `SELECT t.course_rating::float AS rating, t.slope_rating AS slope
          FROM tees t JOIN courses c ON c.id = t.course_id
-        WHERE t.id = $1 AND (c.group_id = $2 OR c.group_id IS NULL)`,
+        WHERE t.id = $1 AND t.archived_at IS NULL AND (c.group_id = $2 OR c.group_id IS NULL)`,
       [input.teeId, groupId],
     );
     if (!tee) throw new ApiError(404, 'Tee not found');
@@ -97,9 +97,10 @@ export function listRounds(db: Db, sub: string, groupId: string) {
   return db.transaction(async (query) => {
     await requireMember(query, sub, groupId);
     return query(
-      `SELECT id, set_id AS "setId", tee_id AS "teeId", play_date::text AS "playDate", format,
-              use_handicap AS "useHandicap", best_ball AS "bestBall"
-         FROM rounds WHERE group_id = $1 ORDER BY play_date DESC, id`,
+      `SELECT r.id, r.set_id AS "setId", r.tee_id AS "teeId", c.name AS "courseName", t.name AS "teeName",
+              r.play_date::text AS "playDate", r.format, r.use_handicap AS "useHandicap", r.best_ball AS "bestBall"
+         FROM rounds r JOIN tees t ON t.id = r.tee_id JOIN courses c ON c.id = t.course_id
+        WHERE r.group_id = $1 ORDER BY r.play_date DESC, r.id`,
       [groupId],
     );
   });
@@ -108,23 +109,46 @@ export function listRounds(db: Db, sub: string, groupId: string) {
 /** Everything a phone needs to score the round without signal. */
 export function getRound(db: Db, sub: string, groupId: string, roundId: string) {
   return db.transaction(async (query) => {
-    await requireMember(query, sub, groupId);
-    return loadRound(query, groupId, roundId);
+    const me = await requireMember(query, sub, groupId);
+    const { createdBy, ...round } = await loadRound(query, groupId, roundId);
+    return {
+      ...round,
+      myPlayerId: isPlaying(round, me.playerId) ? me.playerId : null,
+      canScore: canScore({ ...round, createdBy }, me),
+    };
   });
+}
+
+type LoadedRound = Awaited<ReturnType<typeof loadRound>>;
+
+const isPlaying = (round: Pick<LoadedRound, 'players'>, playerId: string) =>
+  round.players.some((p) => p.playerId === playerId);
+
+/** Anyone playing can keep score for the others, as can whoever set the round up. */
+function canScore(
+  round: Pick<LoadedRound, 'players' | 'createdBy'>,
+  me: { playerId: string; userId: string; role: string },
+) {
+  return isPlaying(round, me.playerId) || round.createdBy === me.userId || me.role === 'admin';
 }
 
 export async function loadRound(query: Query, groupId: string, roundId: string) {
   const [round] = await query<{
     id: string;
     teeId: string;
+    courseName: string;
+    teeName: string;
     playDate: string;
     format: Format;
     useHandicap: boolean;
     bestBall: boolean;
+    createdBy: string;
   }>(
-    `SELECT id, tee_id AS "teeId", play_date::text AS "playDate", format,
-            use_handicap AS "useHandicap", best_ball AS "bestBall"
-       FROM rounds WHERE id = $1 AND group_id = $2`,
+    `SELECT r.id, r.tee_id AS "teeId", c.name AS "courseName", t.name AS "teeName",
+            r.play_date::text AS "playDate", r.format, r.use_handicap AS "useHandicap",
+            r.best_ball AS "bestBall", r.created_by AS "createdBy"
+       FROM rounds r JOIN tees t ON t.id = r.tee_id JOIN courses c ON c.id = t.course_id
+      WHERE r.id = $1 AND r.group_id = $2`,
     [roundId, groupId],
   );
   if (!round) throw new ApiError(404, 'Round not found');
@@ -162,20 +186,14 @@ export function saveScores(db: Db, sub: string, groupId: string, roundId: string
   return retryOnDuplicate(db, async (query) => {
     const me = await requireMember(query, sub, groupId);
     const round = await loadRound(query, groupId, roundId);
-    const [creator] = await query<{ createdBy: string }>(
-      'SELECT created_by AS "createdBy" FROM rounds WHERE id = $1',
-      [roundId],
-    );
-    const playing = new Set(round.players.map((p) => p.playerId));
-    // Anyone playing can keep score for the others, as can whoever set the round up.
-    if (!playing.has(me.playerId) && creator.createdBy !== me.userId && me.role !== 'admin') {
+    if (!canScore(round, me)) {
       throw new ApiError(403, 'Only people in this round can enter its scores');
     }
 
     let saved = 0;
     const now = new Date();
     for (const entry of entries) {
-      if (!playing.has(entry.playerId) || !round.holes.some((h) => h.number === entry.holeNumber)) {
+      if (!isPlaying(round, entry.playerId) || !round.holes.some((h) => h.number === entry.holeNumber)) {
         throw new ApiError(400, 'A score is for a player or hole that is not in this round');
       }
       // A phone clock that runs fast must not block later corrections.

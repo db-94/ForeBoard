@@ -116,3 +116,42 @@ export function placePoints(positions: (number | null)[]) {
     return ranked.length - position + 1 - (tied - 1) / 2;
   });
 }
+
+export interface ScoredRound {
+  format: Format;
+  bestBall: boolean;
+  holes: Hole[];
+  /** courseHandicap is null when the round is scored gross. */
+  players: { playerId: string; displayName: string; courseHandicap: number | null; teamNumber: number | null }[];
+  scores: (Score & { playerId: string })[];
+}
+
+/** A round's leaderboard. `teams` is only there for best ball. */
+export function standings(round: ScoredRound) {
+  const results = (playerId: string) => {
+    const player = round.players.find((p) => p.playerId === playerId)!;
+    const scores = round.scores.filter((s) => s.playerId === playerId);
+    return holeResults(round.holes, scores, player.courseHandicap);
+  };
+  const byValue = (entry: Total) => {
+    const value = rankValue(round.format, entry);
+    return value === null ? null : [value];
+  };
+  const players = rank(
+    round.players.map((p) => ({ playerId: p.playerId, displayName: p.displayName, ...total(results(p.playerId)) })),
+    byValue,
+  );
+  const teamNumbers = [...new Set(round.players.flatMap((p) => p.teamNumber ?? []))];
+  const teams = rank(
+    teamNumbers.map((teamNumber) => {
+      const members = round.players.filter((p) => p.teamNumber === teamNumber);
+      return {
+        teamNumber,
+        players: members.map((p) => p.displayName),
+        ...total(bestBall(members.map((p) => results(p.playerId)))),
+      };
+    }),
+    byValue,
+  );
+  return { players, teams: round.bestBall ? teams : undefined };
+}

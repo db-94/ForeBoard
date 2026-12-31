@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "main": "expo-router/entry",
   "dependencies": {
+    "@foreboard/shared": "*",
     "@expo/ui": "~58.2.1",
     "expo": "~58.1.5",
     "expo-clipboard": "~58.0.4",

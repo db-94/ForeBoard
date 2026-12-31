@@ -141,6 +141,8 @@ export const routes: Record<string, (request: Request) => Promise<Reply>> = {
     ok(await courses.getCourse(db, sub, id('groupId'), id('courseId'))),
   [`POST ${G}/courses/{courseId}/tees`]: async ({ db, sub, id, body }) =>
     created(await courses.addTee(db, sub, id('groupId'), id('courseId'), body(schemas.tee))),
+  [`DELETE ${G}/courses/{courseId}/tees/{teeId}`]: async ({ db, sub, id }) =>
+    (await courses.removeTee(db, sub, id('groupId'), id('courseId'), id('teeId')), done),
 
   [`GET ${G}/suggestions`]: async ({ db, sub, id }) =>
     ok({ suggestions: await planning.listSuggestions(db, sub, id('groupId')) }),

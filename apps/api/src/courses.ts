@@ -58,6 +58,18 @@ export function addTee(db: Db, sub: string, groupId: string, courseId: string, i
   });
 }
 
+/** Hides a tee from new rounds. Rounds already played from it keep it. */
+export function removeTee(db: Db, sub: string, groupId: string, courseId: string, teeId: string) {
+  return db.transaction(async (query) => {
+    await requireMember(query, sub, groupId);
+    await requireInGroup(query, 'courses', courseId, groupId);
+    await query('UPDATE tees SET archived_at = now() WHERE id = $1 AND course_id = $2 AND archived_at IS NULL', [
+      teeId,
+      courseId,
+    ]);
+  });
+}
+
 export function listCourses(db: Db, sub: string, groupId: string) {
   return db.transaction(async (query) => {
     await requireMember(query, sub, groupId);

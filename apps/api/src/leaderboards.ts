@@ -1,4 +1,4 @@
-import { bestBall, holeResults, placePoints, rank, rankValue, total, type Format, type ScoringRule, type Total } from '@foreboard/shared';
+import { placePoints, rank, rankValue, standings, type Format, type ScoringRule, type Total } from '@foreboard/shared';
 
 import { requireMember } from './access';
 import type { Db } from './db';
@@ -7,35 +7,6 @@ import { getSet } from './planning';
 import { loadRound } from './rounds';
 
 type Round = Awaited<ReturnType<typeof loadRound>>;
-
-function standings(round: Round) {
-  const results = (playerId: string) => {
-    const player = round.players.find((p) => p.playerId === playerId)!;
-    const scores = round.scores.filter((s) => s.playerId === playerId);
-    return holeResults(round.holes, scores, player.courseHandicap);
-  };
-  const byValue = (entry: Total) => {
-    const value = rankValue(round.format, entry);
-    return value === null ? null : [value];
-  };
-  const players = rank(
-    round.players.map((p) => ({ playerId: p.playerId, displayName: p.displayName, ...total(results(p.playerId)) })),
-    byValue,
-  );
-  const teamNumbers = [...new Set(round.players.flatMap((p) => p.teamNumber ?? []))];
-  const teams = rank(
-    teamNumbers.map((teamNumber) => {
-      const members = round.players.filter((p) => p.teamNumber === teamNumber);
-      return {
-        teamNumber,
-        players: members.map((p) => p.displayName),
-        ...total(bestBall(members.map((p) => results(p.playerId)))),
-      };
-    }),
-    byValue,
-  );
-  return { players, teams: round.bestBall ? teams : undefined };
-}
 
 export function roundLeaderboard(db: Db, sub: string, groupId: string, roundId: string) {
   return db.transaction(async (query) => {

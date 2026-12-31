@@ -10,13 +10,14 @@ it can create offline and safely resend.
 | Groups | `GET /groups`, `POST /groups`, `GET G`, `DELETE G/membership` (leave) |
 | Invites | `POST G/invites`, `DELETE G/invites/{inviteId}`, `POST /invites/accept` |
 | Guests | `POST G/guests`, `PATCH` and `DELETE G/guests/{playerId}` |
-| Courses | `GET` and `POST G/courses`, `GET G/courses/{courseId}`, `POST G/courses/{courseId}/tees` |
+| Courses | `GET` and `POST G/courses`, `GET G/courses/{courseId}`, `POST G/courses/{courseId}/tees`, `DELETE G/courses/{courseId}/tees/{teeId}` |
 | Suggestions | `GET` and `POST G/suggestions`, `DELETE G/suggestions/{suggestionId}` (whoever made it, or an admin), `PUT G/suggestions/{suggestionId}/vote` |
 | Sets | `GET` and `POST G/sets`, `PUT G/sets/{setId}/vote`, `PUT G/sets/{setId}/rule`, `GET G/sets/{setId}/leaderboard` |
 | Rounds | `GET` and `POST G/rounds`, `GET G/rounds/{roundId}`, `POST G/rounds/{roundId}/scores`, `GET G/rounds/{roundId}/leaderboard` |
 
 ## Rules
 - Any member can add guests, courses, suggestions, sets and rounds. Only admins invite or remove guests.
+- Tees are never edited. Any member can remove one: old rounds keep it, new ones can't use it.
 - Scores can be entered by anyone playing in the round, whoever created it, or an admin.
 - Scores go up in batches of up to 200. The latest `recordedAt` wins for each hole.
 - Deleting an account: call `DELETE /me`, then delete the Cognito user from the app.

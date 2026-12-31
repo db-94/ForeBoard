@@ -4,14 +4,14 @@ A public app (Android, iOS, web) for invite-only golf groups to plan rounds and 
 The spec is in `docs/spec.md`. Read it before designing or building a feature.
 
 ## Status
-Expo app (SDK 58, expo-router) with screens for sign-in, groups, invites, guests, profile, courses, tees and
-suggestions, and an API for the core features (`docs/api.md`). Sets, rounds, scoring and leaderboards
-have no screens yet.
+Expo app (SDK 58, expo-router) with screens for sign-in, groups, invites, guests, profile, courses, tees,
+suggestions, rounds, score entry and round leaderboards, and an API for the core features (`docs/api.md`).
+Sets have no screens yet. Unsent scores are only kept in memory (`apps/mobile/src/lib/rounds.tsx`).
 Nothing has been deployed.
 Scoring rules live in `packages/shared`, for the app to reuse offline.
 
 ## Deploying
-A push to `main` deploys gamma and then production (us-west-2). See `docs/deploy.md`.
+A push to `main` deploys gamma, then production once approved (us-west-2). See `docs/deploy.md`.
 Database changes are new numbered files in `apps/api/db/migrations`; never edit a deployed one.
 The API's database role only has grants on the tables it uses, so add grants in the migration.
 A migration runs after the new code is live, so code must cope with the old schema briefly.

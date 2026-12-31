@@ -1,10 +1,10 @@
 import { StyleSheet, View } from 'react-native';
 
-import { Card, Txt } from '@/components/ui';
+import { Button, Card, Txt } from '@/components/ui';
 import { useTheme } from '@/constants/theme';
 import type { Tee } from '@/lib/api';
 
-export function Scorecard({ tee }: { tee: Tee }) {
+export function Scorecard({ tee, onRemove, disabled }: { tee: Tee; onRemove: () => void; disabled: boolean }) {
   const theme = useTheme();
   const { holes } = tee;
   const hasYards = holes.some((h) => h.yards !== null);
@@ -52,6 +52,7 @@ export function Scorecard({ tee }: { tee: Tee }) {
         {back.length > 0 && totals('In', back)}
         {totals('Total', holes)}
       </View>
+      <Button title={`Remove ${tee.name}`} kind="danger" onPress={onRemove} disabled={disabled} />
     </Card>
   );
 }

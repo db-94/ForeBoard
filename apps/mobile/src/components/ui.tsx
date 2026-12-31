@@ -217,22 +217,24 @@ export function Row({
   );
 }
 
-/** A `List` row that is one of several choices. */
+/** A `List` row that is a choice: one of several, or any number with `multiple`. */
 export function OptionRow({
   title,
   detail,
   selected,
   onPress,
   first,
+  multiple,
 }: {
   title: string;
   detail?: string;
   selected: boolean;
   onPress: () => void;
   first?: boolean;
+  multiple?: boolean;
 }) {
   return (
-    <Pressable role="radio" aria-checked={selected} onPress={onPress}>
+    <Pressable role={multiple ? 'checkbox' : 'radio'} aria-checked={selected} onPress={onPress}>
       <Row title={title} detail={detail} first={first} trailing={selected && <Txt color="accent">✓</Txt>} />
     </Pressable>
   );

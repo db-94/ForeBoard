@@ -102,6 +102,34 @@ test('only people in the round, its creator or an admin can score it', async () 
   assert.equal((await c.score('outsider', id, c.ids.guest, [4])).status, 404);
 });
 
+test('a round says who is asking and whether they can score it', async () => {
+  const c = await club();
+  const view = async (sub: string, roundId: string) => {
+    const { body } = await c.at(sub, 'GET', '/rounds/{roundId}', undefined, { roundId });
+    assert.equal(body.createdBy, undefined);
+    return [body.courseName, body.teeName, body.myPlayerId, body.canScore];
+  };
+  const solo = await c.round([{ playerId: c.ids.guest }]);
+  assert.deepEqual(await view(c.owner, solo.id), ['Home', 'White', null, true]);
+  assert.deepEqual(await view(c.friend, solo.id), ['Home', 'White', null, false]);
+  const shared = await c.round([{ playerId: c.ids.friend }, { playerId: c.ids.guest }]);
+  assert.deepEqual(await view(c.friend, shared.id), ['Home', 'White', c.ids.friend, true]);
+});
+
+test('a removed tee takes no new rounds, and its old rounds stay', async () => {
+  const c = await club();
+  const played = await c.round([{ playerId: c.ids.owner }]);
+  const { courseId } = c;
+  const [tee] = (await c.at(c.owner, 'GET', '/courses/{courseId}', undefined, { courseId })).body.tees;
+  const ids = { courseId, teeId: tee.id };
+  assert.equal((await c.at(c.friend, 'DELETE', '/courses/{courseId}/tees/{teeId}', undefined, ids)).status, 204);
+  assert.deepEqual((await c.at(c.owner, 'GET', '/courses/{courseId}', undefined, { courseId })).body.tees, []);
+  assert.equal((await c.round([{ playerId: c.ids.owner }])).status, 404);
+  assert.equal((await c.score(c.owner, played.id, c.ids.owner, nine(4))).status, 200);
+  assert.equal((await c.board(played.id)).players[0].toPar, 0);
+  assert.equal((await c.at(c.owner, 'GET', '/rounds')).body.rounds[0].teeName, 'White');
+});
+
 test('net scoring uses the handicap at the time of the round', async () => {
   const c = await club();
   await call('PATCH /me', c.owner, { handicapIndex: 18 });

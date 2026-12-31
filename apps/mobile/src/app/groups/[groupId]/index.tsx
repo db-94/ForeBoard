@@ -51,6 +51,11 @@ export default function GroupScreen() {
       <List>
         <Row
           first
+          title="Rounds"
+          detail="Scores and leaderboards"
+          href={{ pathname: '/groups/[groupId]/rounds', params: { groupId } }}
+        />
+        <Row
           title="Plans"
           detail="Suggest dates and courses, and vote"
           href={{ pathname: '/groups/[groupId]/plans', params: { groupId } }}
