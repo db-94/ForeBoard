@@ -13,6 +13,8 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    # The AWS role trusts this GitHub environment. prod waits here for someone to approve it.
+    environment: ${{ inputs.stage }}
     # One deploy per stage at a time. A running one is never cancelled.
     concurrency:
       group: deploy-${{ inputs.stage }}

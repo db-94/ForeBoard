@@ -29,7 +29,8 @@ export class GithubDeployStack extends Stack {
         assumedBy: new WebIdentityPrincipal(providerArn, {
           StringEquals: {
             [`${host}:aud`]: 'sts.amazonaws.com',
-            [`${host}:sub`]: `repo:${repo}:ref:refs/heads/main`,
+            // The environments only allow main, and prod needs an approval. See docs/deploy.md.
+            [`${host}:sub`]: `repo:${repo}:environment:${stage}`,
           },
         }),
       });
