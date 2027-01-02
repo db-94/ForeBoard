@@ -3,10 +3,13 @@ import { useCallback } from 'react';
 
 import { Button, ErrorText, List, Loading, Row, Screen, Txt } from '@/components/ui';
 import { useLoad, type GroupSummary } from '@/lib/api';
+import { useUnsent } from '@/lib/rounds';
+import { countScores } from '@/lib/score';
 
 export default function GroupsScreen() {
   const router = useRouter();
-  const { data, error, reload } = useLoad<{ groups: GroupSummary[] }>('/groups');
+  const { data, error, reload } = useLoad<{ groups: GroupSummary[] }>('/groups', { offline: true });
+  const unsent = useUnsent().filter((round) => round.failed);
 
   // Opened behind a link, this screen is given the link's parameters. Drop them, or an invite's
   // token would show in this page's address.
@@ -28,6 +31,23 @@ export default function GroupsScreen() {
           ),
         }}
       />
+      {unsent.length > 0 && (
+        <>
+          <Txt type="heading">Not sent yet</Txt>
+          <List>
+            {unsent.map(({ groupId, roundId, courseName, count }, i) => (
+              <Row
+                key={roundId}
+                first={i === 0}
+                title={courseName ?? 'Round'}
+                detail={countScores(count)}
+                href={{ pathname: '/groups/[groupId]/rounds/[roundId]', params: { groupId, roundId } }}
+              />
+            ))}
+          </List>
+          <Txt type="heading">Groups</Txt>
+        </>
+      )}
       {!data ? (
         <Loading error={error} retry={reload} />
       ) : (

@@ -11,12 +11,14 @@ import { describeFormat, formatProgress, formatResult } from '@/lib/score';
 export default function RoundScreen() {
   const router = useRouter();
   const { groupId, roundId } = useLocalSearchParams<{ groupId: string; roundId: string }>();
-  const { round, error, reload, unsent, saveError } = useRound(groupId, roundId);
+  const { round, error, reload, status } = useRound(groupId, roundId);
 
   if (!round) {
     return (
       <Screen>
-        <Loading error={error} retry={reload} />
+        {/* Unsent scores can outlast the round, such as after leaving its group. */}
+        {status.unsent > 0 && <RoundStatus {...status} />}
+        <Loading error={error?.message} retry={reload} />
       </Screen>
     );
   }
@@ -47,7 +49,7 @@ export default function RoundScreen() {
       <Txt color="textSecondary">
         {formatDate(round.playDate)} · {round.teeName} · {describeFormat(round)}
       </Txt>
-      <RoundStatus unsent={unsent} saveError={saveError} error={error} />
+      <RoundStatus {...status} />
       {round.canScore && round.myPlayerId && round.players.length > 1 && (
         <Button title="Enter my scores" onPress={() => score({ who: 'me' })} />
       )}

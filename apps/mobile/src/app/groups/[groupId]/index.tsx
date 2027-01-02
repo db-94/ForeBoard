@@ -3,7 +3,9 @@ import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { Button, ErrorText, List, Loading, Row, Screen, Txt } from '@/components/ui';
 import { useAction, useApi, useLoad, type Group, type Player } from '@/lib/api';
 import { confirm } from '@/lib/confirm';
+import { cache } from '@/lib/device';
 import { formatHandicap } from '@/lib/handicap';
+import { useSignedIn } from '@/lib/session';
 
 function describe(player: Player) {
   const parts = [
@@ -19,7 +21,8 @@ export default function GroupScreen() {
   const router = useRouter();
   const api = useApi();
   const { groupId } = useLocalSearchParams<{ groupId: string }>();
-  const { data: group, error, reload } = useLoad<Group>(`/groups/${groupId}`);
+  const { data: group, error, reload } = useLoad<Group>(`/groups/${groupId}`, { offline: true });
+  const { id: personId } = useSignedIn();
   const leaving = useAction();
 
   if (!group) {
@@ -40,6 +43,7 @@ export default function GroupScreen() {
     if (!sure) return;
     await leaving.run(async () => {
       await api('DELETE', `/groups/${groupId}/membership`);
+      await cache.clear(personId, `/groups/${groupId}`);
       router.dismissTo('/');
     });
   };

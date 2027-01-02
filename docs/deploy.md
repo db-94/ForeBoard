@@ -28,8 +28,8 @@ Run with admin credentials for the AWS account.
 - Cognito sends its emails itself, which AWS limits to about 50 a day. Set up Amazon SES before launch.
 - Don't change how the user pool identifies people (email sign-in, capitals): AWS replaces the pool.
 
-## After production's first deploy
-Add its `ApiUrl` and `UserPoolClientId` outputs to `apps/mobile/src/lib/config.ts`.
+## If a stack is ever replaced
+Update its `ApiUrl` and `UserPoolClientId` outputs in `apps/mobile/src/lib/config.ts`.
 
 ## Adding a region later
 The region is set in `infra/app.ts` and the workflows. A second region also needs decisions about

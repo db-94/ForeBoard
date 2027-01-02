@@ -52,6 +52,7 @@ export class ApiStack extends Stack {
     const fn = new NodejsFunction(this, 'ApiFunction', {
       entry: path.join(__dirname, '../src/handler.ts'),
       runtime: Runtime.NODEJS_24_X,
+      memorySize: 256, // at the default 128 it runs close to full; more also gives it more CPU
       timeout: Duration.seconds(10),
       environment: {
         DSQL_ENDPOINT: `${database.attrIdentifier}.dsql.${this.region}.on.aws`,

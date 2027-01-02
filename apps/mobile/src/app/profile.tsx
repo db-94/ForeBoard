@@ -3,6 +3,9 @@ import { useRouter } from 'expo-router';
 import { PlayerForm } from '@/components/player-form';
 import { Button, Loading, Screen, Txt } from '@/components/ui';
 import { useApi, useLoad, type Me } from '@/lib/api';
+import { confirm } from '@/lib/confirm';
+import { useUnsent } from '@/lib/rounds';
+import { countScores } from '@/lib/score';
 import { useSession } from '@/lib/session';
 
 export default function ProfileScreen() {
@@ -10,6 +13,7 @@ export default function ProfileScreen() {
   const api = useApi();
   const { session, signOut } = useSession();
   const { data, error, reload } = useLoad<Me>('/me');
+  const unsent = useUnsent().reduce((sum, round) => sum + round.count, 0);
 
   return (
     <Screen>
@@ -37,6 +41,14 @@ export default function ProfileScreen() {
         title="Sign out"
         kind="secondary"
         onPress={async () => {
+          const sure =
+            unsent === 0 ||
+            (await confirm(
+              `Sign out with ${countScores(unsent)} not sent?`,
+              'They stay on this device, and are sent when you next sign in here.',
+              'Sign out',
+            ));
+          if (!sure) return;
           router.dismissTo('/');
           await signOut();
         }}

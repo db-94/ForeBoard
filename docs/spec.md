@@ -40,7 +40,9 @@ When someone leaves, rounds they played alone are erased. Scores from shared rou
 random name. (Account deletion does this in every group.)
 
 ## Offline
-Scores can be entered without signal and sync later.
+Scores can be entered without signal and sync later, for a round that was opened on that device while it
+had signal. Starting a round needs signal. Unsent scores survive closing the app and signing out, and are
+sent the next time the same person has the app open with signal.
 
 ## Live leaderboard
 - iOS: Live Activity.

@@ -2,6 +2,7 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { stage } from './config';
+import { cache } from './device';
 import { useSignedIn } from './session';
 
 export interface Player {
@@ -65,7 +66,23 @@ export interface Suggestion {
   canRemove: boolean;
 }
 
+const RETRY_DELAY = 10_000;
+
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+
+export class ApiError extends Error {
+  /** `status` is undefined when the API couldn't be reached. */
+  constructor(
+    message: string,
+    readonly status?: number,
+  ) {
+    super(message);
+  }
+}
+
+/** Whether the API understood and said no, so that asking again would get the same answer. */
+export const isRefusal = (error: unknown) =>
+  error instanceof ApiError && [400, 403, 404, 409, 422].includes(error.status!);
 
 type GetToken = (rejected?: string) => Promise<string>;
 
@@ -81,7 +98,7 @@ async function request<T>(getToken: GetToken, method: Method, path: string, body
   } catch {
     // Not from our API, such as a proxy's error page.
   }
-  if (!response.ok) throw new Error(value?.message ?? 'Something went wrong. Try again.');
+  if (!response.ok) throw new ApiError(value?.message ?? 'Something went wrong. Try again.', response.status);
   return value as T;
 }
 
@@ -96,7 +113,7 @@ async function send(token: string, method: Method, path: string, body?: unknown)
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
-    throw new Error("Can't reach ForeBoard. Check your connection and try again.");
+    throw new ApiError("Can't reach ForeBoard. Check your connection and try again.");
   }
 }
 
@@ -116,24 +133,46 @@ export function useApi() {
   );
 }
 
-/** Loads `path` each time the screen comes into view, keeping the old data while it refreshes. */
-export function useLoad<T>(path: string) {
+/**
+ * Loads `path` each time the screen comes into view, keeping the old data while it refreshes.
+ * With `offline`, starts from the copy kept on this device. Don't use that to fill in a form, which
+ * could then save old values over newer ones.
+ */
+export function useLoad<T>(path: string, { offline = false } = {}) {
   const api = useApi();
+  const { id } = useSignedIn();
   const [state, setState] = useState<{ data?: T; error?: string }>({});
+  const failed = useRef(false);
 
   const reload = useCallback(async () => {
     try {
       const data = await api<T>('GET', path);
+      failed.current = false;
       setState({ data });
+      if (offline) void cache.write(id, path, data);
     } catch (error) {
-      setState((old) => ({ data: old.data, error: (error as Error).message }));
+      failed.current = true;
+      const gone = offline && isRefusal(error); // such as a group they are no longer in
+      if (gone) void cache.clear(id, path);
+      setState((old) => ({ data: gone ? undefined : old.data, error: (error as Error).message }));
     }
-  }, [api, path]);
+  }, [api, id, offline, path]);
+
+  useEffect(() => {
+    if (!offline) return;
+    void cache.read<T>(id, path).then((data) => {
+      if (data) setState((old) => (old.data ? old : { ...old, data }));
+    });
+  }, [id, offline, path]);
 
   useFocusEffect(
     useCallback(() => {
       void reload();
-    }, [reload]),
+      if (!offline) return;
+      // Notices when the signal comes back.
+      const timer = setInterval(() => failed.current && void reload(), RETRY_DELAY);
+      return () => clearInterval(timer);
+    }, [offline, reload]),
   );
   return { ...state, reload };
 }

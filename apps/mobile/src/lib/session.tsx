@@ -2,6 +2,7 @@ import { createContext, use, useEffect, useRef, useState, type PropsWithChildren
 
 import * as cognito from './cognito';
 import { stage, stageName } from './config';
+import { cache } from './device';
 import { storage } from './storage';
 
 export interface Session {
@@ -61,6 +62,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
     renewing.current = null;
     await storage.remove(KEY);
     await storage.remove(REFRESH_KEY);
+    if (session) await cache.clear(session.id);
     setNotice(reason);
     setSession(null);
   };

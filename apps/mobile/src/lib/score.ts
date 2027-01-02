@@ -23,3 +23,5 @@ export function formatProgress(result: Total, holes: number) {
   if (result.thru === 0) return 'Not started';
   return result.thru === holes ? 'Finished' : `${result.thru} of ${holes} holes`;
 }
+
+export const countScores = (count: number) => (count === 1 ? '1 score' : `${count} scores`);

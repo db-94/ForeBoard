@@ -18,7 +18,7 @@ interface RoundSummary {
 export default function RoundsScreen() {
   const router = useRouter();
   const { groupId } = useLocalSearchParams<{ groupId: string }>();
-  const { data, error, reload } = useLoad<{ rounds: RoundSummary[] }>(`/groups/${groupId}/rounds`);
+  const { data, error, reload } = useLoad<{ rounds: RoundSummary[] }>(`/groups/${groupId}/rounds`, { offline: true });
 
   return (
     <Screen>

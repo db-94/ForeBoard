@@ -6,8 +6,7 @@ The spec is in `docs/spec.md`. Read it before designing or building a feature.
 ## Status
 Expo app (SDK 58, expo-router) with screens for sign-in, groups, invites, guests, profile, courses, tees,
 suggestions, rounds, score entry and round leaderboards, and an API for the core features (`docs/api.md`).
-Sets have no screens yet. Unsent scores are only kept in memory (`apps/mobile/src/lib/rounds.tsx`).
-Gamma is deployed. Production isn't yet.
+Sets have no screens yet. Gamma and production are deployed.
 Scoring rules live in `packages/shared`, for the app to reuse offline.
 
 ## Deploying
@@ -43,7 +42,12 @@ saved on the device. `EXPO_PUBLIC_STAGE` picks what the app talks to (`apps/mobi
 - `local` (the default in development): the API on this computer, with a stand-in sign-in where any
   name signs in as that person. It is left out of release builds. Never deploy `apps/api/local`.
 - `gamma`: the deployed test API, such as `EXPO_PUBLIC_STAGE=gamma npm run web -- --port 8090`.
-- `prod` (the default in release builds): add it to `config.ts` once production is deployed.
+- `prod` (the default in release builds). Its API doesn't allow web pages yet, as there is no web address for it.
+
+## Offline
+Unsent scores and copies of groups and rounds are kept on the device, apart for each person
+(`apps/mobile/src/lib/device.ts`, `rounds.tsx`). `useLoad` with `offline: true` starts from such a copy;
+don't use it to fill in forms. To test: stop `npm run api` while the app is open.
 
 ## Design rules
 - Score entry must work offline and sync later.

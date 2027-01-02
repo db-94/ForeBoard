@@ -15,6 +15,10 @@ const STAGES: Record<string, Stage> = {
     apiUrl: 'https://91y60fa8ri.execute-api.us-west-2.amazonaws.com',
     cognito: { region: 'us-west-2', clientId: '3kl54pbmars0d55u7o00qidjip' },
   },
+  prod: {
+    apiUrl: 'https://1jnr24b9yi.execute-api.us-west-2.amazonaws.com',
+    cognito: { region: 'us-west-2', clientId: '1g7gl0p1nm3stqs8k014v665g3' },
+  },
 };
 // Never in a release build, where anyone could sign in as anyone.
 if (__DEV__) STAGES.local = { apiUrl: process.env.EXPO_PUBLIC_API_URL ?? LOCAL_URL, cognito: null };

@@ -15,12 +15,12 @@ type Params = { groupId: string; roundId: string; who?: 'me'; hole?: string };
 
 export default function ScoreScreen() {
   const { groupId, roundId, who, hole } = useLocalSearchParams<Params>();
-  const { round, error, reload, unsent, saveError, record } = useRound(groupId, roundId);
+  const { round, error, reload, status, record } = useRound(groupId, roundId);
 
   if (!round) {
     return (
       <Screen>
-        <Loading error={error} retry={reload} />
+        <Loading error={error?.message} retry={reload} />
       </Screen>
     );
   }
@@ -35,7 +35,7 @@ export default function ScoreScreen() {
   return (
     <Screen>
       <ScoreForm groupId={groupId} round={round} players={players} startAt={Number(hole)} record={record}>
-        <RoundStatus unsent={unsent} saveError={saveError} error={error} />
+        <RoundStatus {...status} />
       </ScoreForm>
     </Screen>
   );
